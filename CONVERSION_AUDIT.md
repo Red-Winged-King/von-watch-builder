@@ -36,3 +36,13 @@ Date: December 27, 2026. This is a simulated customer journey and browser QA, no
 - Test card-first vs supported wallet-first payment ordering after a real merchant integration is approved; do not hide other options.
 - Measure abandonment from account creation; test optional account creation only if the owner agrees and secure hosted checkout can still collect/verify the necessary information.
 - Use a real device, reduced motion, slow network, keyboard-only navigation, and multiple carts. Stop changes that introduce price inconsistencies, unreadable labels, or obscured checkout controls. No estimate of conversion lift is claimed.
+
+## V9 regression checks (December 27, 2026)
+- Checked all 49 uploaded asset blobs against the local Git object hashes; no differences. GitHub Pages initial build/deploy completed successfully. Opened the actual HTTPS site and selected Sakura → Cross → Yellow gold; watch displayed and total was $178 with no broken loaded images or horizontal overflow.
+- Rapid base switches, metal changes, and review total: passed. Desktop bag save, modal toast and reset confirmation: passed. Cross-tab quantity change synchronized to desktop and both mobile iframes ($356 for two $178 builds).
+- Single-watch demo checkout remained $178 even with two watches in the bag. Checkbox required before preview payment, and navigating back to shipping required a fresh acknowledgement. Confirmation preview displayed item image, correct amount and demo reference.
+- 390×844 and 320×568 mobile iframe checks: builder and checkout accessible, no clipping of the payment choices in their scrollable view.
+- Public-site desktop step navigation revealed a heading partially hidden behind sticky tabs. Corrected V9.1 scroll target to top.
+- Remaining barriers: real buyer proof, verified delivery/return terms, authorized payments and account/order backend, and representative real-customer analytics and A/B testing. No measured conversion improvement is claimed.
+
+- Temporarily removed a photo only from the QA server: previous preview remained visible, dimmed, with a clear warning and retry control. After restoring the photo, the preview reloaded correctly. Verified the V9.1 desktop heading was below sticky tabs with the header at the top.

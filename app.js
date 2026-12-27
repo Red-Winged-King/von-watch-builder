@@ -257,7 +257,7 @@ function updatePreview(){
  const button=$('#photoToggle');button.hidden=state.bezel==='resin';button.textContent=photoMode?'View custom build':'View original watch';
 }
 function render(){write('von-config-v2',state);updatePreview();renderPanel();document.querySelectorAll('[data-step]').forEach(t=>{let n=Number(t.dataset.step);t.classList.toggle('active',n===step);t.classList.toggle('done',n<step);t.setAttribute('aria-current',n===step?'step':'false')});$('#back').hidden=step===0;$('#next').textContent=['Choose ice','Review build',editIndex>=0?'Update bag':'Add to bag'][step];$('#checkoutNow').hidden=step!==2}
-function setStep(n){const prev=step;step=Math.max(0,Math.min(2,n));render();if(prev!==step){let y=0;if(window.innerWidth>=761)y=Math.max(0,document.querySelector('.panel').getBoundingClientRect().top+scrollY-12);window.scrollTo({top:y,behavior:reducedMotion.matches?'auto':'smooth'});const h=$('#panelContent h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
+function setStep(n){const prev=step;step=Math.max(0,Math.min(2,n));render();if(prev!==step){window.scrollTo({top:0,behavior:reducedMotion.matches?'auto':'smooth'});const h=$('#panelContent h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 const priceQuery=window.matchMedia('(min-width:761px)');
 const syncPricing=()=>{$('#stagePricing').open=priceQuery.matches};
 syncPricing();priceQuery.addEventListener?.('change',syncPricing);

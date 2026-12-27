@@ -44,3 +44,6 @@ G-SHOCK and CASIO are their respective owners’ trademarks. Independent concept
 - Reset confirmation preserves the cart. Copy actions provide a manual fallback and modal-local feedback. A cart modified in another tab is refreshed, and a stale bag checkout is closed before continuing.
 - Reconfirm terms after navigating back into checkout account/shipping, differentiate single and bag checkout sessions, and disable image downloads until their canvas is ready.
 - Added explicit dialog names, focus management and shorter theme reveal. All assets are local. Publish only as a static demonstration; the checkout will not transmit personal information or take payment.
+
+### V9.1 deployment polish
+- Step changes scroll to the document top so the desktop sticky tabs never hide the next step heading. The same behavior applies on small screens.
