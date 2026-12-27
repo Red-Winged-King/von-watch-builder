@@ -1,0 +1,38 @@
+# VON Atelier V8 — Skeptical shopper audit
+Date: December 27, 2026. This is a simulated customer journey and browser QA, not a measured real-world conversion experiment.
+
+## What made me hesitate in V7
+
+| Shopper objection | Priority | V8 response | What still needs real information |
+|---|---|---|---|
+| Is this actually the watch I will receive, or a generic render? | Critical | Three-view inspector: exact selected base reference, selected bezel reference, approximate composite. Honest preview label. Product proof is available before checkout. | Actual finished-build photos, wrist photos/videos, details of the materials and authenticity evidence. |
+| Can I trust the seller? | Critical | Seller information and user-supplied Depop handle, plus accessible photo proof. No invented ratings, reviews, purchases or trust badges. | Confirm the seller profile URL, business contact, and verified customer testimonials/photos with consent. |
+| Will there be extra fees? | High | Clear $99 base, optional ice, same running total, included accessories and shipping. Mobile checkout total is visible at the top and expandible. | Confirm tax, final prices, shipping regions, and merchant fees before launch. |
+| When will the watch arrive? What if it arrives damaged or wrong? | Critical | Shipping/returns and questions before purchase, tracking workflow, no invented promised delivery date or warranty. | Actual fulfillment lead time, shipping region, cancellation/return/damage policy and applicable warranty. |
+| Is this a real payment checkout? | Critical | Demo explicitly labeled. Card first, payment choice, full-payment explanation, terms gate, receipt preview, no real data collection. | Approved commercial payment provider, secure orders, verified merchant settlement, data protection, Google auth, actual email and shipping notifications. |
+| Why is the site so tall on a small phone? | High | Compact preview with expanded price details on request, side-by-side mini-preview at short heights, prominent next action, mobile summary above checkout steps. | Check on actual iOS Safari and Android devices when available. |
+| Why did my payment flow reset when I closed a dialog? | High | Same-build checkout resumes within the page session; opening terms doesn't change consent. Changed build starts a fresh checkout. | Secure authenticated order draft persistence in production. |
+| Is this site too slow or overanimated? | High | Full-size original PNGs converted to lossless WebP, thumbnail grid, limited idle prefetch, compositor-only transform/opacity transitions, pause ambient motion off-screen or under dialogs; reduced motion respected. | Test real network conditions and measure Core Web Vitals on actual traffic. |
+
+## Browser QA observed
+- Desktop 1348px-wide browser: first impression, source photo inspector in three modes, proof panel, add to bag, quantity +1, correct $356 subtotal for 2 × $178, cart checkout, theme switch and persisted theme after reload, reset, remove test item, empty bag.
+- 390 × 844 CSS viewport in a browser iframe: select white base, switch Spike → Cross → gold; $178 total verified; photo/price selections shown; checkout order summary expanded; account and shipping; payment selection Apple Pay; terms requirement; terms overlay; close and resume checkout; receipt with exact build, price, method, image link and tracking status.
+- 320 × 568 CSS viewport in a browser iframe: original resin $99, no finish selection required, demo account and address, scrollable methods and terms, select Zelle, enabled payment preview, $99 receipt and order link. Revised compact side-by-side watch preview inspected in dark/light design context.
+- Found and fixed cropped product photo viewer and excessive mobile preview height. No full real-device performance benchmark, real payment, real email, or conversion rate measurement.
+- Photo conversion verified using pixel comparisons on all 15 converted full-size source images: zero differing pixels. Full photos remain the same proportions. Small thumbnail copies are for the selection grid only. V7 retained the original PNGs.
+- Static validation: JavaScript parses; all model/finish assets exist; no mandatory external runtime dependency.
+
+## Launch blockers — in order
+1. Upload authentic photos of representative completed watches in natural light, on wrist, and boxed; show dial and side/back details. Provide proof of authenticity and describe the aftermarket bezel accurately, including stone and metal specifications.
+2. Add actual verified marketplace reviews (with permission if reusing content), current shop profile, a customer support email and response expectations. Do not fabricate sales counts, reviews, testimonials or badges.
+3. Confirm delivery time, shipping area, tax, cancellations, returns, damage handling and warranty. Avoid invented guaranteed shipping or protection promises. 
+4. Use ecommerce-capable hosting and an eligible commercial payment integration. Connect Google identity, secure shipping data, server-side price validation, verified payment events, order records, email and fulfillment. Never ship based solely on a customer-entered payment name. The demo is not suitable for accepting payments.
+5. Invite real consenting test shoppers to complete a prototype task, ask what they would need before buying, then pilot real checkout on approved infrastructure. Record only appropriate privacy-preserving analytics.
+
+## Suggested genuine conversion tests
+- Measure visits → chosen base → chosen ice → review → checkout start → verified successful payment. Conversion rate = verified purchases / unique eligible sessions; compare same traffic sources.
+- Compare visible product proof before checkout versus proof only on the review page; measure proof engagement and checkout starts, with real photos in both variants.
+- Test a collapsed vs expanded mobile price breakdown; monitor step completion and accidental navigation.
+- Test card-first vs supported wallet-first payment ordering after a real merchant integration is approved; do not hide other options.
+- Measure abandonment from account creation; test optional account creation only if the owner agrees and secure hosted checkout can still collect/verify the necessary information.
+- Use a real device, reduced motion, slow network, keyboard-only navigation, and multiple carts. Stop changes that introduce price inconsistencies, unreadable labels, or obscured checkout controls. No estimate of conversion lift is claimed.

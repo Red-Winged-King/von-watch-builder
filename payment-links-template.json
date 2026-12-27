@@ -1,0 +1,10 @@
+{
+  "note": "Configuration worksheet only; not loaded by the demo. Use approved commercial payment links on authorized ecommerce hosting.",
+  "currency": "USD",
+  "single_watch_links": {
+    "99.00": null,
+    "168.00": null,
+    "178.00": null
+  },
+  "zelle_business_recipient": null
+}
