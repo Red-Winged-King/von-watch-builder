@@ -727,3 +727,70 @@ body.is-contact-preview .checkout-dialog.glass-inquiry .co-head .close{backgroun
  .floating-reviews-title{animation:none}
  .glass-inquiry .floating-review-card{transition:none!important}
 }
+
+/* V20 — photo-first sizing, shipping-origin choices and restrained studio motion. */
+.source-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:13px 0 7px}
+.source-tabs>button{min-width:0;min-height:64px;padding:10px 13px;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);transition:background .24s,border-color .24s,transform .24s}
+.source-tabs>button>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.source-tabs b{font-size:15px;line-height:1.2}
+.source-tabs small{font-size:11px;color:var(--muted);white-space:nowrap}
+.source-tabs i{width:12px;height:12px;border:1px solid var(--muted);border-radius:50%;flex:none;transition:background .24s,box-shadow .24s}
+.source-tabs>button[aria-pressed=true]{border-color:var(--studio-selection);background:var(--studio-fill)}
+.source-tabs>button[aria-pressed=true] i{background:var(--studio-selection);box-shadow:inset 0 0 0 3px var(--studio-fill)}
+.source-flag{font-size:23px;line-height:1;flex:none}
+.source-note{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:0 0 13px}
+.source-note .small-icon{width:15px;height:15px;opacity:.85}
+[data-theme=dark] .source-note .small-icon{filter:brightness(0) invert(1)}
+.source-empty{min-height:180px;margin:15px 0;padding:24px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.source-empty h3{font-size:19px;margin:0}
+.source-empty p{font-size:12px;color:var(--muted);margin:0 0 5px}
+.source-empty-orbit{font-size:26px;color:var(--muted);animation:source-twinkle 4s ease-in-out infinite}
+@keyframes source-twinkle{50%{transform:scale(1.16);opacity:.55}}
+@media(hover:hover){.source-tabs>button:hover{border-color:var(--studio-selection);transform:translateY(-2px)}}
+.source-tabs>button:active{transform:scale(.98)}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:7px;flex-direction:row}
+.tabs button span,.tabs button.active span,.tabs button.done span{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px;margin:0;border:1px solid var(--line);border-radius:50%;font-size:11px;font-weight:700;line-height:1;letter-spacing:0;color:var(--muted);transition:background .2s,border-color .2s,color .2s}
+.tabs button.active span{background:var(--studio-cta);color:var(--studio-cta-ink);border-color:var(--studio-cta)}
+.tabs button.done span{border-color:var(--studio-selection);color:var(--ink)}
+.idle-backdrop{display:none}
+@media(min-width:761px){
+ .stage .watch-motion{inset:0 4px 0}
+ .stage .watch-zoom{width:min(100%,680px)}
+ .stage .watch-wrap #watch{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+ .stage-bottom{padding:6px 25px 15px}
+ body[data-studio-step="0"] .option[data-base]{min-height:178px}
+ body[data-studio-step="0"] .option .product-photo{height:142px;width:min(100%,142px);max-width:142px;margin:0 0 4px}
+}
+@media(max-width:760px){
+ .source-tabs{gap:7px;margin:11px 0 7px}
+ .source-tabs>button{min-height:48px;padding:6px 9px;gap:7px;border-radius:12px}
+ .source-flag{font-size:20px}
+ .source-tabs b{font-size:13px}
+ .source-tabs small{font-size:10px}
+ .source-note{font-size:10px;margin-bottom:9px}
+ .source-empty{padding:18px 10px;min-height:155px}
+ .source-empty h3{font-size:17px}
+ .tabs button{gap:5px}
+ .tabs button span,.tabs button.active span,.tabs button.done span{width:20px;height:20px;flex-basis:20px;font-size:10px}
+ body[data-studio-step="0"] .option[data-base]{min-height:113px;gap:3px;padding:5px 3px}
+ body[data-studio-step="0"] .option .product-photo{width:min(100%,86px);height:86px;max-width:86px;flex:0 0 auto}
+ .option.bezel{min-height:116px}
+ .option.bezel canvas{height:75px;width:94px}
+ .shipping-offer small{display:block;font-size:10px}
+ .idle-backdrop{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+ .idle-light{position:absolute;inset:-16%;background:radial-gradient(ellipse at 38% 43%,#ff3a6017 0%,transparent 34%),radial-gradient(ellipse at 68% 55%,#c5d4f019 0%,transparent 37%);animation:studio-light-drift 13s ease-in-out infinite alternate;will-change:transform}
+ .idle-orbit{position:absolute;left:50%;top:50%;width:min(78vw,92%);aspect-ratio:1;max-height:95%;border-radius:50%;background:conic-gradient(from 28deg,transparent 0deg,#e8e9f025 46deg,transparent 120deg,#ff466e35 210deg,transparent 285deg,#e8e9f020 360deg);-webkit-mask:radial-gradient(ellipse closest-side,transparent 96%,#000 97%,#000 99%,transparent 100%);mask:radial-gradient(ellipse closest-side,transparent 96%,#000 97%,#000 99%,transparent 100%);animation:studio-orbit 27s linear infinite;will-change:transform}
+ .idle-orbit-secondary{width:min(66vw,79%);max-height:80%;opacity:.48;animation-duration:39s;animation-direction:reverse}
+ .stage .watch-motion{z-index:1}
+ .preview-feedback{z-index:2}
+ [data-theme=light] .idle-light{background:radial-gradient(ellipse at 38% 43%,#db3e601c,transparent 38%),radial-gradient(ellipse at 70% 40%,#456c9120,transparent 38%)}
+ [data-theme=light] .idle-orbit{background:conic-gradient(transparent,#73758138 60deg,transparent 150deg,#e56b8650 220deg,transparent 300deg)}
+}
+@media(max-width:360px){
+ body[data-studio-step="0"] .option[data-base]{min-height:103px}
+ body[data-studio-step="0"] .option .product-photo{width:min(100%,76px);height:76px;max-width:76px}
+}
+@keyframes studio-orbit{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes studio-light-drift{from{transform:translate3d(-5%,2%,0) rotate(-8deg) scale(.98)}to{transform:translate3d(6%,-3%,0) rotate(14deg) scale(1.08)}}
+body.motion-paused .idle-light,body.motion-paused .idle-orbit,.stage.is-offscreen .idle-light,.stage.is-offscreen .idle-orbit,body:has(dialog[open]) .idle-light,body:has(dialog[open]) .idle-orbit{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.idle-light,.idle-orbit,.source-empty-orbit{animation:none!important;will-change:auto}.idle-orbit{transform:translate(-50%,-50%)}}

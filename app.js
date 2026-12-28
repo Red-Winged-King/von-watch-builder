@@ -12,7 +12,9 @@ const bases=[
 {id:'japan',name:'Sakura',asset:8,cx:598,cy:470,width:691,top:0,bottom:1039,price:99},
 {id:'dept-black',name:'Shock Dept. · Black',asset:9,cx:598,cy:477,width:682,top:0,bottom:989,price:99},
 {id:'dept-white',name:'Shock Dept. · White',asset:10,cx:599,cy:476,width:662,top:0,bottom:989,price:99},
-{id:'anonymous',name:'Anonymous',asset:11,cx:598,cy:478,width:679,top:0,bottom:995,price:99}];
+{id:'anonymous',name:'Anonymous',asset:11,cx:598,cy:478,width:679,top:0,bottom:995,price:99}].map(b=>({source:'usa',...b}));
+// Add Korean inventory here with its own source, unique ID and calibrated photo asset.
+const sources=[{id:'usa',name:'USA'},{id:'korea',name:'Korea'}];
 const bezels=[
 {id:'resin',name:'Original resin',price:0,desc:'Original watch case'},
 {id:'pave',asset:'buss',name:'Bussdown',price:69,desc:'Round stone setting'},
@@ -30,7 +32,7 @@ const includedItems=[
  {name:'CASIO G-SHOCK manual',icon:'manual',value:2},
  {name:'Thank you card',icon:'thanks',value:1}
 ];
-const defaults={base:'95-black',bezel:'pave',metal:'silver'};
+const defaults={base:'95-black',bezel:'resin',metal:'silver'};
 const money=n=>'$'+n.toLocaleString('en-US');
 const cents=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2});
 const extrasValue=includedItems.reduce((sum,item)=>sum+item.value,0);
@@ -47,14 +49,18 @@ const sellerProfile='https://www.depop.com/von_sells_swag/';
 const fullPaymentPolicy='Full payment is required before fulfillment. If you pay less than the final order total, your partial payment will be refunded to the original payer and the order will not be fulfilled.';
 const paymentPolicy=amount=>'<div class="payment-policy"><div><b>Pay exactly '+cents(amount)+'</b><p>Underpayments will be refunded; no watch will be shipped.</p></div></div>';
 const paymentBadges=()=>'<div class="payment-badges" aria-label="Planned payment methods">'+paymentMethods.map(m=>'<span class="payment-badge"><span class="payment-mark '+m.badge+'">'+m.mark+'</span>'+m.name+'</span>').join('')+'</div>';
-const shippingOffer=()=>'<div class="shipping-offer">'+icon('shipping')+'<div><b>Free shipping</b><small>United States</small></div><strong>$0</strong></div>';
+const shippingOffer=(c=state)=>'<div class="shipping-offer">'+icon('shipping')+'<div><b>Free shipping</b><small>Ships from '+originName(c)+(sourceOf(c)==='korea'?' · may take longer':'')+'</small></div><strong>$0</strong></div>';
 const get=(list,id)=>list.find(x=>x.id===id)||list[0];
+const sourceOf=c=>get(bases,c.base).source;
+const originName=c=>get(sources,sourceOf(c)).name;
+const sourceInventory=id=>bases.filter(b=>b.source===id);
 const normalize=c=>Object.fromEntries(Object.entries(defaults).map(([key,val])=>[key,( {base:bases,bezel:bezels,metal:metals}[key].some(x=>x.id===c?.[key])?c[key]:val)]));
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let state=normalize(read('von-config-v2',defaults)),step=0,cart=read('von-cart-v5',read('von-cart-v2',[])),editIndex=-1,photoMode=false;
+let state={...defaults},step=0,cart=read('von-cart-v5',read('von-cart-v2',[])),editIndex=-1,photoMode=false;
 if(!Array.isArray(cart))cart=[];cart=cart.map(c=>({...normalize(c),qty:Math.max(1,Math.min(99,Math.trunc(Number(c?.qty)||1)))}));
 try{const q=new URLSearchParams(location.search); if(q.has('base')) state=normalize(Object.fromEntries(q))}catch{}
+let activeSource=sourceOf(state);
 const qty=c=>c.qty||1;
 const cartCount=()=>cart.reduce((n,c)=>n+qty(c),0);
 const cartTotal=items=>items.reduce((n,c)=>n+total(c)*qty(c),0);
@@ -220,10 +226,15 @@ function updateBezelControls(panel){
 }
 function renderPanel(){
  const panel=$('#panelContent');const b=get(bases,state.base),z=get(bezels,state.bezel);
- const sig=[String(step),step===1?state.base:step===2?JSON.stringify(state):''].join(':');
+ const sig=[String(step),step===0?activeSource+':'+get(bases,state.base).price:step===1?state.base:JSON.stringify(state)].join(':');
  if(sig===lastPanelSignature){refreshSelection(panel);if(step===1)updateBezelControls(panel);return}
  const changed=lastPanelStep!==step&&lastPanelStep!==-1;lastPanelStep=step;lastPanelSignature=sig;
- if(step===0)panel.innerHTML=sectionTitle('Choose a dial','Choose your base watch. Ice is optional.')+'<div class="base-price-offer"><span class="discount-mark">25% off base</span><span><b>'+cents(basePrice(b))+'</b> <small><s>'+cents(b.price)+'</s></small></span></div>'+'<div class="section-label">Custom dials <span>From '+money(basePrice(b))+'</span></div><div class="options">'+bases.map(baseCard).join('')+'</div>';
+ if(step===0){
+  const inventory=sourceInventory(activeSource),minPrice=inventory.length?Math.min(...inventory.map(basePrice)):0;
+  const sourceTabs='<div class="source-tabs" role="group" aria-label="Shipping origin">'+sources.map(o=>'<button type="button" data-source="'+o.id+'" aria-pressed="'+(activeSource===o.id)+'"><span class="source-flag" aria-hidden="true">'+(o.id==='usa'?'🇺🇸':'🇰🇷')+'</span><span><b>'+o.name+'</b><small>Free shipping</small></span><i aria-hidden="true"></i></button>').join('')+'</div>';
+  const sourceNote='<p class="source-note">'+icon('shipping')+'<span>Ships from '+get(sources,activeSource).name+(activeSource==='korea'?' · longer delivery':'')+'</span></p>';
+  panel.innerHTML=sectionTitle('Choose a dial','')+sourceTabs+sourceNote+(inventory.length?'<div class="base-price-offer"><span class="discount-mark">25% off base</span><span><b>'+cents(basePrice(b))+'</b> <small><s>'+cents(b.price)+'</s></small></span></div><div class="section-label">Custom dials <span>From '+money(minPrice)+'</span></div><div class="options">'+inventory.map(baseCard).join('')+'</div>':'<div class="source-empty"><span class="source-empty-orbit" aria-hidden="true">✦</span><h3>More colorways coming soon</h3><p>Your current USA build is unchanged.</p><button class="secondary" data-info="social">Ask about Korea colorways ↗</button></div>');
+ }
  if(step===1){
   panel.innerHTML=sectionTitle('Choose your ice','Pick a bezel and metal finish. Original resin adds $0.')+
    '<div class="section-label">Bezel style</div><div class="options">'+bezels.map(z=>'<button class="option bezel '+(state.bezel===z.id?'selected':'')+'" data-bezel="'+z.id+'" aria-pressed="'+(state.bezel===z.id)+'">'+canvas('z-'+z.id,180,150)+'<strong>'+z.name+'</strong><small>'+(z.price?'+'+money(z.price):'Included')+'</small></button>').join('')+'</div>'+
@@ -253,7 +264,7 @@ let priceAnimation=null;
 function updatePreview(){
  transitionPreview(photoMode?{...state,bezel:'resin'}:state);
  $('#buildName').textContent=buildName(state);
- $('#buildDetail').textContent='GA-2100 · '+get(bezels,state.bezel).name+' · '+metalName(state);
+ $('#buildDetail').textContent='GA-2100 · '+get(bezels,state.bezel).name+(state.bezel==='resin'?'':' · '+metalName(state))+' · '+originName(state);
  $('#previewMode').textContent=photoMode?'ORIGINAL BASE PHOTO':'CUSTOM PREVIEW';
  const b=get(bases,state.base),z=get(bezels,state.bezel);
  $('#mobileBaseChip').textContent=shortBase(b);
@@ -271,23 +282,25 @@ function updatePreview(){
  $('#bagCount').textContent=cartCount();$('#bag').setAttribute('aria-label','Open shopping bag, '+cartCount()+' '+(cartCount()===1?'item':'items'));
  const button=$('#photoToggle');button.hidden=state.bezel==='resin';button.textContent=photoMode?'Custom':'Original';button.setAttribute('aria-label',photoMode?'View custom build':'View original watch');
 }
-function render(){document.body.dataset.studioStep=String(step);write('von-config-v2',state);updatePreview();renderPanel();document.querySelectorAll('[data-step]').forEach(t=>{let n=Number(t.dataset.step);t.classList.toggle('active',n===step);t.classList.toggle('done',n<step);t.setAttribute('aria-current',n===step?'step':'false')});$('#back').hidden=step===0;$('#next').textContent=['Choose ice','Review build',editIndex>=0?'Update bag':'Add to bag'][step];$('#checkoutNow').hidden=step!==2}
-function setStep(n){const prev=step;step=Math.max(0,Math.min(2,n));render();if(prev!==step){window.scrollTo({top:0,behavior:reducedMotion.matches?'auto':'smooth'});const h=$('#panelContent h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
+function render(){document.body.dataset.studioStep=String(step);updatePreview();renderPanel();document.querySelectorAll('[data-step]').forEach(t=>{let n=Number(t.dataset.step);t.classList.toggle('active',n===step);t.classList.toggle('done',n<step);t.setAttribute('aria-current',n===step?'step':'false')});$('#back').hidden=step===0;$('#next').textContent=step===0&&!sourceInventory(activeSource).length?'Browse USA':['Choose ice','Review build',editIndex>=0?'Update bag':'Add to bag'][step];$('#checkoutNow').hidden=step!==2}
+function selectSource(id){if(!sources.some(o=>o.id===id))return;activeSource=id;const items=sourceInventory(id);if(items.length&&sourceOf(state)!==id){state={...state,base:items[0].id};photoMode=false}render();}
+function setStep(n){const prev=step;step=Math.max(0,Math.min(2,n));activeSource=sourceOf(state);render();if(prev!==step){window.scrollTo({top:0,behavior:reducedMotion.matches?'auto':'smooth'});const h=$('#panelContent h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 $('#mobileBaseChip').onclick=()=>setStep(0);
 $('#mobileIceChip').onclick=()=>setStep(1);
 document.querySelector('[data-home]').onclick=()=>{$('#mobileMenu').close();setStep(0)};
 const priceQuery=window.matchMedia('(min-width:761px)');
-const syncPricing=()=>{$('#stagePricing').open=priceQuery.matches};
+const syncPricing=()=>{if(!priceQuery.matches)$('#stagePricing').open=false};
+$('#stagePricing').open=false;
 syncPricing();priceQuery.addEventListener?.('change',syncPricing);
 function syncIncludedDetails(){const d=$('.included-details');if(d)d.open=priceQuery.matches}
 priceQuery.addEventListener?.('change',syncIncludedDetails);
 
 let toastTimer;function toast(t){const el=$('#toast');const active=[...document.querySelectorAll('dialog[open]')].at(-1)||document.body;active.append(el);el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied to clipboard')}catch{const previous=document.activeElement;const a=document.createElement('textarea');a.value=t;a.className='clipboard-temp';const active=[...document.querySelectorAll('dialog[open]')].at(-1)||document.body;active.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();previous?.focus?.({preventScroll:true});if(ok)toast('Copied to clipboard');else{$('#copyFallbackText').value=t;$('#copyFallback').showModal();$('#copyFallbackText').focus();$('#copyFallbackText').select()}}}
-const desc=c=>buildName(c)+' · '+get(bezels,c.bezel).name+' — '+money(total(c));
+const desc=c=>buildName(c)+' · '+get(bezels,c.bezel).name+' · Ships from '+originName(c)+' — '+money(total(c));
 function showCart(focusSelector){
  const items=$('#cartItems');
- items.innerHTML=cart.length?cart.map((c,i)=>'<div class="cart-item">'+canvas('cart-'+i,150,190)+'<div><div class="cart-line"><h3>'+buildName(c)+'</h3><b>'+money(total(c)*qty(c))+'</b></div><p>'+get(bezels,c.bezel).name+' · '+money(total(c))+' each</p><div class="qty-controls"><button data-qty="'+i+'" data-delta="-1" aria-label="Decrease quantity for '+buildName(c)+'" '+(qty(c)<=1?'disabled':'')+'>−</button><span>'+qty(c)+'</span><button data-qty="'+i+'" data-delta="1" aria-label="Increase quantity for '+buildName(c)+'" '+(qty(c)>=99?'disabled':'')+'>+</button></div><div class="cart-row-actions"><button data-cart-edit="'+i+'">Edit</button><button data-remove="'+i+'">Remove</button><button class="cart-one" data-cart-one="'+i+'">Contact · '+cents(total(c))+'</button></div></div></div>').join(''):'<div class="empty">Your bag is empty. Build a watch to get started.</div>';
+ items.innerHTML=cart.length?cart.map((c,i)=>'<div class="cart-item">'+canvas('cart-'+i,150,190)+'<div><div class="cart-line"><h3>'+buildName(c)+'</h3><b>'+money(total(c)*qty(c))+'</b></div><p>'+get(bezels,c.bezel).name+' · '+originName(c)+' · '+money(total(c))+' each</p><div class="qty-controls"><button data-qty="'+i+'" data-delta="-1" aria-label="Decrease quantity for '+buildName(c)+'" '+(qty(c)<=1?'disabled':'')+'>−</button><span>'+qty(c)+'</span><button data-qty="'+i+'" data-delta="1" aria-label="Increase quantity for '+buildName(c)+'" '+(qty(c)>=99?'disabled':'')+'>+</button></div><div class="cart-row-actions"><button data-cart-edit="'+i+'">Edit</button><button data-remove="'+i+'">Remove</button><button class="cart-one" data-cart-one="'+i+'">Contact · '+cents(total(c))+'</button></div></div></div>').join(''):'<div class="empty">Your bag is empty. Build a watch to get started.</div>';
  items.querySelectorAll('canvas').forEach((c,i)=>drawWatch(c,cart[i]));
  $('#subtotal').textContent=cents(cartTotal(cart));$('#cartSavings').hidden=!cart.length;$('#cartSavings strong').textContent=cents(totalSavings(cart));$('#cartCheckout').textContent=cart.length?'Contact to pay · '+cents(total(cart[0])):'Contact to pay';$('#cartShipping').hidden=!cart.length;$('#cartExtras').hidden=!cart.length;
  $('#copyOrder').disabled=!cart.length;$('#cartCheckout').disabled=!cart.length;$('#bagCount').textContent=cartCount();if(!$('#cart').open)$('#cart').showModal();if(focusSelector){const button=items.querySelector(focusSelector);if(button&&!button.disabled)button.focus({preventScroll:true});else $('#cartClose').focus({preventScroll:true})}
@@ -302,12 +315,12 @@ function storeBuild(){
  saveCart();render();showCart();toast('Build saved to your bag');
 }
 function orderText(items){return 'VON Atelier saved builds\n'+items.map(c=>qty(c)+'× '+desc(c)+' each\nIncluded per watch: '+includedItems.map(item=>'1× '+item.name+(item.note?' ('+item.note+')':'')).join(', ')).join('\n\n')+'\nBase price reduction: −'+cents(totalSavings(items))+'\nComplimentary extras: $0.00\nShipping: $0.00\nBag total: '+cents(cartTotal(items))+'\nContact VON to discuss these builds.'}
-$('#panelContent').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;for(const key of Object.keys(defaults)){if(t.dataset[key]){if(state[key]===t.dataset[key]&&!photoMode)return;state[key]=t.dataset[key];photoMode=false;render();return}}if(t.dataset.edit!=null)setStep(+t.dataset.edit);if(t.id==='share'){const url=new URL(location.href);url.search=new URLSearchParams(state);copyText(url.href)}});
+$('#panelContent').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.source){selectSource(t.dataset.source);return}for(const key of Object.keys(defaults)){if(t.dataset[key]){if(state[key]===t.dataset[key]&&!photoMode)return;state[key]=t.dataset[key];photoMode=false;render();return}}if(t.dataset.edit!=null)setStep(+t.dataset.edit);if(t.id==='share'){const url=new URL(location.href);url.search=new URLSearchParams(state);copyText(url.href)}});
 $('#tabs').addEventListener('click',e=>{let t=e.target.closest('[data-step]');if(t)setStep(+t.dataset.step)});
 $('#back').onclick=()=>setStep(step-1);
-$('#next').onclick=()=>{if(step<2){setStep(step+1);return}storeBuild()};
+$('#next').onclick=()=>{if(step===0&&!sourceInventory(activeSource).length){selectSource('usa');return}if(step<2){setStep(step+1);return}storeBuild()};
 $('#checkoutNow').onclick=()=>openCheckout([{...state,qty:1}],'single');
-$('#reset').onclick=()=>{if(previewKey(state)===previewKey(defaults)&&step===0&&editIndex<0){toast('Your build is already reset');return}$('#resetConfirm').showModal()};
+$('#reset').onclick=()=>{if(previewKey(state)===previewKey(defaults)&&step===0&&activeSource==='usa'&&editIndex<0){toast('Your build is already reset');return}$('#resetConfirm').showModal()};
 $('#confirmReset').onclick=()=>{$('#resetConfirm').close();state={...defaults};editIndex=-1;photoMode=false;setStep(0);toast('New build started')};
 $('#zoom').onclick=()=>openInspection(photoMode?'base':'custom');
 $('#bag').onclick=showCart;$('#cartClose').onclick=()=>$('#cart').close();$('#keepShopping').onclick=()=>$('#cart').close();
