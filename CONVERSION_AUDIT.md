@@ -55,3 +55,9 @@ Date: December 27, 2026. This is a simulated customer journey and browser QA, no
 - 390 px and 320 px responsive frames reviewed; header menu, builder preview, checkout and review/proof content displayed. No real customer details were entered.
 - Backend checks: checkout remains false; no order rows; one authorized seller; private proof bucket; anonymous order SELECT and order-create EXECUTE denied; direct authenticated insert denied; owner/seller RLS policy present. Advisor reported two informational notices for intentionally private, deny-all tables.
 - Production sign-in, live merchant payments, live image uploads, real-world tracking and email delivery not end-to-end tested; remain disabled on the public prototype.
+
+## V11 pricing and checkout checks
+- All 12 base options display $74.25 after the actual 25% base-price reduction. Verified $74.25 original resin, $143.25 Bussdown, and $153.25 Spike.
+- Two premium watches in bag: $306.50 bag total. Checkout one: $153.25 with $24.75 base reduction. Sample proof creates one record, removes one watch, and leaves the second watch in the bag. Second checkout produces a distinct order reference and $153.25 total.
+- Inspected 390 px and 320 px layouts with new labels and prices.
+- Applied backend migration with zero existing orders/links. Verified checkout remains disabled, max_items=1, order price constraints accept only 7425/14325/15325 cents, and one-watch quantity constraint. No real payment was made.

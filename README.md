@@ -1,4 +1,4 @@
-# VON Atelier — Watch Builder V10 (comparison prototype)
+# VON Atelier — Watch Builder V11 (comparison prototype)
 
 A self-contained responsive website concept using the supplied G-SHOCK photos and bezel assets. No npm or build step required for the static preview. Production order code is included but gated off.
 
@@ -55,4 +55,9 @@ G-SHOCK and CASIO are their respective owners’ trademarks. Independent concept
 - Instagram support is @von_sellsz. United States-only shipping design.
 - My orders and tracking dashboard, sample checkout, sample seller inbox, review, approval and carrier tracking. The public Pages version uses only fictional data saved on the visitor's device.
 - A separate Supabase project has the database schema, private screenshot bucket and restricted seller role installed. Real Google OAuth, orders, private image uploads and fulfillment need a properly configured production store, approved payment links and policies. The real checkout is intentionally disabled.
-- See backend/SETUP.md for activation and privacy checks; see PAYMENT_LINKS.md for 51 possible fixed subtotals. No real payment, email, or personal information is collected in the Pages preview.
+- See backend/SETUP.md for activation and privacy checks; see PAYMENT_LINKS.md for the three one-watch amounts. No real payment, email, or personal information is collected in the Pages preview.
+
+## Version 11 — permanent base-price reduction
+- All base watches reduced from the previous builder price of $99 to $74.25 (25% reduction). Ice prices remain unchanged. New totals: $74.25, $143.25, $153.25.
+- The bag can retain multiple watches; each checkout creates exactly one watch order. After the bag order is submitted, one matching watch is removed, and the remaining watches can be checked out independently.
+- Production database migration enforces one watch and three permitted order amounts. Checkout remains disabled until production setup.

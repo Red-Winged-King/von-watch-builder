@@ -1,10 +1,10 @@
 {
-  "note": "Configuration worksheet only; not loaded by the demo. Use approved commercial payment links on authorized ecommerce hosting.",
+  "note": "Configuration worksheet only; not loaded by the demo. Each approved link covers exactly one watch; confirm final taxes, shipping and commercial provider before activation.",
   "currency": "USD",
   "single_watch_links": {
-    "99.00": null,
-    "168.00": null,
-    "178.00": null
+    "74.25": null,
+    "143.25": null,
+    "153.25": null
   },
   "zelle_business_recipient": null
 }

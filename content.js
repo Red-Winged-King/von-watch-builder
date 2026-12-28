@@ -31,7 +31,7 @@ const FAQ_GROUPS=[
  ['Where can I see real customer watches?','Open Reviews / Proof for seller-supplied watch footage and anonymized customer feedback. The clips show examples, not necessarily the exact configuration you select.']
  ]],
  ['Stones and pricing',[
- ['How much is a finished watch?','Current catalog prices are $99 original resin, $168 with Bussdown or Thorn ice, and $178 with Spike, AK, Heart or Cross. Metal finishes add $0. Final taxes, availability and total must be confirmed before a real payment.'],
+ ['How much is a finished watch?','Every base watch has a permanent 25% price reduction from the previous $99 builder price. Current catalog prices are $74.25 original resin, $143.25 with Bussdown or Thorn ice, and $153.25 with Spike, AK, Heart or Cross. Metal finishes add $0. Final taxes, availability and total must be confirmed before a real payment.'],
  ['How much more is moissanite?','Moissanite is not a selectable upgrade in this builder. No moissanite upgrade price is set. Contact VON if you want to discuss a different configuration.'],
  ['Are the stones diamonds?','No diamond or gemstone certification is claimed in the current builder. The iced bezel is a decorative replacement; ask the seller for verified material specifications before purchasing.'],
  ['Which stone should I choose?','The current builder does not offer a separate stone material selector. Choose the design and metal finish based on the photos and clips.'],
@@ -41,9 +41,9 @@ const FAQ_GROUPS=[
  ]],
  ['Cart and secure checkout',[
  ['Can I change a watch in my cart?','Yes. Open the bag and choose Edit for the watch, adjust its options and save the updated build. A submitted order must be changed through support.'],
- ['How do I order two different watches?','Add each build to your bag separately. Check the quantity and total, then use Checkout bag. The planned online checkout supports up to five watches per order.'],
+ ['How do I order two different watches?','Add each build to your bag. Select Checkout 1 beside a watch, complete its order and exact payment, then repeat for the next watch. Each watch has its own order reference and payment proof.'],
  ['Can I share my design before paying?','Yes. On Review, use Copy shareable build link. It contains build selections only, not account or address information.'],
- ['Where do I use a discount code?','Discount codes are not currently enabled. The complimentary accessories and proposed free shipping are already displayed in the build total.'],
+ ['Where do I use a discount code?','No code is needed. The permanent 25% base-price reduction, complimentary accessories and proposed free shipping are already reflected in the build total.'],
  ['Who handles my payment?','Payment is made through an approved commercial payment provider, not by entering card details on this site. Available methods will appear once configured. The GitHub prototype does not take payments.'],
  ['How do I know my order went through?','After Google sign-in and order submission, a real order would appear in My orders with an order ID. Uploading a screenshot requests manual review; it does not prove payment. Confirmation follows seller verification.']
  ]],
