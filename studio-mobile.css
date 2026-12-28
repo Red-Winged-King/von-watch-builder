@@ -209,3 +209,32 @@
  .stage-head .stage-actions .zoom{margin-left:auto}
  .stage-head .stage-actions .ghost,.stage-head .stage-actions .zoom{min-height:44px}
 }
+
+/* V14: dedicate the marked mobile hero area to the watch, including
+   short in-app browser viewports. Keep detail copy in Review only. */
+@media(max-width:760px){
+ :root{--stage-height:clamp(300px,48svh,415px)}
+ .stage .watch-motion{inset:0}
+ .stage .preview-note,.stage .preview-note::after{display:none!important;content:none}
+ .stage .stage-bottom,.stage:has(.stage-pricing[open]) .stage-bottom{padding:0 12px 8px}
+ .mobile-selection{gap:7px}
+ .mobile-selection button{min-height:36px;padding:5px 13px}
+ .stage-head{top:9px}
+ .stage .watch-wrap #watch{filter:drop-shadow(0 10px 12px #0005)}
+ .bottom .price .footer-shipping{display:flex}
+ /* Prevent the previous compact two-column stage from being reinstated
+    in a short webview, even though the legacy CSS is still used on desktop. */
+ .stage,.stage:has(.stage-pricing[open]){display:flex;grid-template-columns:none;grid-template-rows:none}
+}
+@media(max-width:360px) and (max-height:700px){
+ :root{--stage-height:clamp(260px,46svh,320px)}
+}
+@media(max-width:760px) and (max-height:565px){
+ :root{--stage-height:clamp(230px,47svh,280px)}
+}
+@media(max-width:760px) and (orientation:landscape) and (max-height:480px){
+ .stage,.stage:has(.stage-pricing[open]){height:265px}
+}
+@media(max-width:760px) and (min-height:481px){
+ html{scroll-padding-top:calc(var(--studio-header) + var(--stage-height) + 8px);scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+}

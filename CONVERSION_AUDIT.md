@@ -72,3 +72,9 @@ Date: December 27, 2026. This is a simulated customer journey and browser QA, no
 - Two-column dial choices with compact names, finish selection ahead of bezel choices, one-row mobile review actions, included accessories accordioned, and a full-height navigation sheet.
 - Removed redundant proof/shipping/FAQ shortcut row (all destinations remain in navigation). Previous base price is crossed out and free shipping has a truck icon.
 - QA: 390×844 and 320×640 browser viewport isolation; tested dial and ice steps, gold selection, price, review, single-watch demo checkout, cart, navigation. Payment/OAuth activation remains unchanged.
+
+## V14 — larger iPhone webview preview
+- Removed mobile preview disclaimer from the stage outright; preserved it in Review and on desktop. The mobile intro copy and proof shortcut remain hidden.
+- Increased the mobile stage to approximately 48% of the visible viewport, removed canvas inset and reclaimed the disclaimer row. Added short-webview guardrails to keep options scrollable.
+- Theme icon is monochrome text instead of an emoji-prone sun glyph. Prior V13 price, free shipping and checkout refinements retained.
+- Checked the 390×640 in-app browser-size viewport as well as 390×844 and 320×640. Selected a white base and rose-gold finish, scrolled through options with the preview pinned, and verified the light-mode reveal and compact footer.
