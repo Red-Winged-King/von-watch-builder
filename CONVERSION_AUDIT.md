@@ -86,3 +86,8 @@ Date: December 27, 2026. This is a simulated customer journey and browser QA, no
 - Replaced the simulated sign-in, payment and tracking screens with direct contact inquiries. No accounts, addresses, payment photos, or orders are collected on GitHub Pages. The approved-origin production gate and backend code stay intact.
 - Added the free US shipping ticker with a reduced-motion fallback. Preserved three dial options per mobile row.
 - Review and bag now show one selected watch in a concise inquiry dialog, with its approximate preview, price and copyable build link. Instagram and WhatsApp are provided as contact channels; no payment or order placement occurs on this site.
+
+## V17 — motion and proof near the contact action
+- Contact-to-pay is an inquiry CTA, not an on-site payment link. Red accents, a rotating supplied-review halo (pause supported), and one muted mini-player are limited to the open contact dialog; all video playback stops when closed or hidden. Reduced-motion and data-saver visitors can opt in to playback.
+- All 14 unique supplied clips are included as compressed silent video. The two duplicate Drive files were confirmed by matching SHA-256 checksums. Reviews precede footage and each clip launches a small player.
+- Footer, review, and inquiry discounts show the actual $25 base saving for builds over $100, otherwise “25% off base”. Free US shipping remains visible.

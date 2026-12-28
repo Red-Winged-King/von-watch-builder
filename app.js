@@ -63,6 +63,8 @@ const BASE_DISCOUNT=25;
 const basePrice=b=>Math.floor(b.price*(100-BASE_DISCOUNT)/100);
 const baseSavings=b=>b.price-basePrice(b);
 const total=c=>basePrice(get(bases,c.base))+get(bezels,c.bezel).price;
+const discountValue=c=>total(c)>100?cents(baseSavings(get(bases,c.base))):BASE_DISCOUNT+'% off base';
+const discountLabel=c=>'Discount applied · '+discountValue(c);
 const totalSavings=items=>items.reduce((n,c)=>n+baseSavings(get(bases,c.base))*qty(c),0);
 const shortBase=b=>({'95-black':'9:5 Black','95-white':'9:5 White','95-red':'9:5 Red / Black','95-solid-red':'9:5 Red','late-black':'Late Black','late-white':'Late White','late-blue':'Late Blue','dept-black':'Dept. Black','dept-white':'Dept. White'}[b.id]||b.name);
 const shortMetal=m=>m==='gold'?'Gold':m==='rose'?'Rose gold':'Silver';
@@ -238,7 +240,7 @@ function renderPanel(){
    ['Metal finish',metalName(state),'Included',1,'<span class="review-thumb"><span class="review-swatch" style="background:linear-gradient(135deg,'+((z.id==='resin')?['#d9dad5','#656963'].join(','):metal.colors.join(','))+')"></span></span>']
   ];
   panel.innerHTML=sectionTitle('Review your build','Check your selections, total and included items.')+
-   '<div class="review-card">'+rows.map(([title,val,price,i,thumb])=>'<div class="review-row">'+thumb+'<div><small>'+title+'</small><b>'+val+'</b></div><span>'+price+'</span><button data-edit="'+i+'">Edit</button></div>').join('')+'<div class="review-discount"><span>25% base savings (included)</span><strong>'+cents(baseSavings(b))+'</strong></div><div class="review-total"><span>Watch total</span><span>'+cents(total(state))+'</span></div></div>'+
+   '<div class="review-card">'+rows.map(([title,val,price,i,thumb])=>'<div class="review-row">'+thumb+'<div><small>'+title+'</small><b>'+val+'</b></div><span>'+price+'</span><button data-edit="'+i+'">Edit</button></div>').join('')+'<div class="review-discount"><span>Discount applied</span><strong>'+discountValue(state)+'</strong></div><div class="review-total"><span>Watch total</span><span>'+cents(total(state))+'</span></div></div>'+
    '<details class="included-details" open><summary><span>Included with your watch</span><b>6 items · Free</b></summary><div class="package-card"><ul class="package-list">'+includedItems.map(item=>'<li><span class="package-icon">'+icon(item.icon)+'</span><span class="package-name">'+item.name+(item.note?'<small>'+item.note+'</small>':'')+'</span><span class="package-qty">1×</span>'+struckValue(item.value)+'</li>').join('')+'</ul>'+
    '<div class="extras-summary"><span>Estimated value '+struckValue(extrasValue)+'</span><div><b>Your extras total</b><strong>$0.00</strong></div><small>All six are complimentary with your watch.</small></div></div></details>'+
    '<div class="review-bottom">'+shippingOffer()+'<div class="order-total"><span>Order total <small>Including extras and shipping</small></span><strong>'+cents(total(state))+'</strong></div><div class="payment-plans"><h3>Planned payment methods</h3>'+paymentBadges()+paymentPolicy(total(state))+'</div></div>'+
@@ -260,6 +262,7 @@ function updatePreview(){
  $('#mobileBaseChip').setAttribute('aria-label','Change dial: '+b.name);
  $('#stageTotal').textContent=money(total(state));
  $('#choiceSummary').innerHTML=[['Base',b.name,money(basePrice(b))],['Bezel',z.name,z.price?'+'+money(z.price):'Included'],['Finish',metalName(state),'+$0']].map(([label,name,price])=>'<div class="choice-row"><span>'+label+'</span><b>'+name+'</b><strong>'+price+'</strong></div>').join('')+'<div class="choice-row base-savings"><span>Base savings included</span><b></b><strong>'+cents(baseSavings(b))+'</strong></div>';
+ $('#footerDiscount').textContent=discountLabel(state);
  const totalElement=$('#total'),nextPrice=money(total(state));
  if(totalElement.textContent!==nextPrice){
   totalElement.textContent=nextPrice;
@@ -286,7 +289,7 @@ function showCart(focusSelector){
  const items=$('#cartItems');
  items.innerHTML=cart.length?cart.map((c,i)=>'<div class="cart-item">'+canvas('cart-'+i,150,190)+'<div><div class="cart-line"><h3>'+buildName(c)+'</h3><b>'+money(total(c)*qty(c))+'</b></div><p>'+get(bezels,c.bezel).name+' · '+money(total(c))+' each</p><div class="qty-controls"><button data-qty="'+i+'" data-delta="-1" aria-label="Decrease quantity for '+buildName(c)+'" '+(qty(c)<=1?'disabled':'')+'>−</button><span>'+qty(c)+'</span><button data-qty="'+i+'" data-delta="1" aria-label="Increase quantity for '+buildName(c)+'" '+(qty(c)>=99?'disabled':'')+'>+</button></div><div class="cart-row-actions"><button data-cart-edit="'+i+'">Edit</button><button data-remove="'+i+'">Remove</button><button class="cart-one" data-cart-one="'+i+'">Contact · '+cents(total(c))+'</button></div></div></div>').join(''):'<div class="empty">Your bag is empty. Build a watch to get started.</div>';
  items.querySelectorAll('canvas').forEach((c,i)=>drawWatch(c,cart[i]));
- $('#subtotal').textContent=cents(cartTotal(cart));$('#cartSavings').hidden=!cart.length;$('#cartSavings strong').textContent=cents(totalSavings(cart));$('#cartCheckout').textContent=cart.length?'Contact VON · '+cents(total(cart[0])):'Contact VON';$('#cartShipping').hidden=!cart.length;$('#cartExtras').hidden=!cart.length;
+ $('#subtotal').textContent=cents(cartTotal(cart));$('#cartSavings').hidden=!cart.length;$('#cartSavings strong').textContent=cents(totalSavings(cart));$('#cartCheckout').textContent=cart.length?'Contact to pay · '+cents(total(cart[0])):'Contact to pay';$('#cartShipping').hidden=!cart.length;$('#cartExtras').hidden=!cart.length;
  $('#copyOrder').disabled=!cart.length;$('#cartCheckout').disabled=!cart.length;$('#bagCount').textContent=cartCount();if(!$('#cart').open)$('#cart').showModal();if(focusSelector){const button=items.querySelector(focusSelector);if(button&&!button.disabled)button.focus({preventScroll:true});else $('#cartClose').focus({preventScroll:true})}
 }
 function saveCart(){write('von-cart-v5',cart);$('#bagCount').textContent=cartCount();$('#bag').setAttribute('aria-label','Open shopping bag, '+cartCount()+' '+(cartCount()===1?'item':'items'))}

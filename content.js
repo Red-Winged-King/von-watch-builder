@@ -3,13 +3,20 @@ const SUPPORT_IG='https://www.instagram.com/von_sellsz/';
 const SUPPORT_WA='https://wa.me/18038626415';
 const contactLink=()=>'<a class="von-contact" href="'+SUPPORT_IG+'" target="_blank" rel="noopener noreferrer">Message @von_sellsz on Instagram</a><a class="von-contact" href="'+SUPPORT_WA+'" target="_blank" rel="noopener noreferrer">Message on WhatsApp</a>';
 const clips=[
+ {id:'clip-12',title:'Gold setting · black dial'},
  {id:'clip-13',title:'Gold setting · white dial'},
  {id:'clip-14',title:'Gold radial bezel'},
+ {id:'clip-15',title:'Silver setting in sunlight'},
+ {id:'clip-16',title:'Gold radial setting · white strap'},
  {id:'clip-17',title:'Gold setting · blue accents'},
  {id:'clip-18',title:'Silver setting · blue dial'},
  {id:'clip-19',title:'Silver setting · multi-color dial'},
  {id:'clip-20',title:'Silver setting · white dial'},
- {id:'work-2',title:'Watch and metal presentation box'}
+ {id:'work-0',title:'Black dial · indoor lighting'},
+ {id:'work-1',title:'Sakura dial · close-up'},
+ {id:'work-2',title:'Watch and metal presentation box'},
+ {id:'work-3',title:'Gold and silver side by side'},
+ {id:'work-4',title:'White watch · wrist preview'}
 ];
 // Seller supplied these testimonials and confirmed publication permission.
 // One screenshot explicitly identifies another seller and is excluded.
@@ -23,7 +30,7 @@ const testimonials=[
 const FAQ_GROUPS=[
  ['Choosing your watch',[
  ['What am I buying?','A custom configuration of a GA-2100-style G-SHOCK base with either its original resin bezel or an optional replacement iced bezel. VON Atelier is independent from CASIO. The preview is a concept; final product availability is confirmed before payment.'],
- ['How do I build a watch?','Choose your base, select an original or iced bezel, pick silver, yellow gold or rose gold where applicable, then review the build. Save it to your bag or choose Contact VON.'],
+ ['How do I build a watch?','Choose your base, select an original or iced bezel, pick silver, yellow gold or rose gold where applicable, then review the build. Save it to your bag or choose Contact to pay.'],
  ['What’s the difference between a colour watch and a preset?','A colour watch has a standard colour dial and strap; a preset has a pre-designed dial. The current builder offers 12 supplied preset designs. Available choices are shown in the Base tab.'],
  ['Can I put a preset dial on a different base?','Not in the current builder. Choose from the listed base and dial combinations. Message us if you want to ask about a different combination.'],
  ['What comes free with my watch?','The planned package includes one metal box, cardboard cover, CASIO G-SHOCK bag, G-SHOCK card (not a warranty), manual and thank-you card per watch. Check your review page for the full package.'],
@@ -69,13 +76,18 @@ const FAQ_GROUPS=[
  ['How can I reach someone about my order?','Message @von_sellsz on Instagram or +1 (803) 862-6415 on WhatsApp with your order reference. Do not send passwords, payment-card details or your full shipping address via public comments.']
  ]]
 ];
+function loadWatchClip(video,clip){
+ video.pause();video.poster='assets/proof/'+clip.id+'.webp';video.muted=true;
+ const webm=document.createElement('source'),mp4=document.createElement('source');
+ webm.src='assets/proof/'+clip.id+'.webm';webm.type='video/webm';
+ mp4.src='assets/proof/'+clip.id+'.mp4';mp4.type='video/mp4';
+ video.removeAttribute('src');video.replaceChildren(webm,mp4);video.load();
+}
 function showClip(id){
  const clip=clips.find(c=>c.id===id);if(!clip)return;
  const d=$('#clipDialog'),video=$('#clipVideo');$('#clipTitle').textContent=clip.title;
- video.poster='assets/proof/'+clip.id+'.webp';video.muted=true;
- const webm=document.createElement('source'),mp4=document.createElement('source');webm.src='assets/proof/'+clip.id+'.webm';webm.type='video/webm';mp4.src='assets/proof/'+clip.id+'.mp4';mp4.type='video/mp4';
- video.removeAttribute('src');video.replaceChildren(webm,mp4);video.load();
- if(!d.open)d.showModal();
+ $('#checkoutMiniVideo')?.pause();
+ loadWatchClip(video,clip);if(!d.open)d.showModal();
  video.play().catch(()=>{});
 }
 $('#clipDialog').addEventListener('close',()=>{const v=$('#clipVideo');v.pause();v.removeAttribute('src');v.replaceChildren();v.load()});
@@ -83,7 +95,8 @@ document.addEventListener('click',e=>{
  const clip=e.target.closest('[data-clip]');if(clip){showClip(clip.dataset.clip);return}
  const category=e.target.closest('[data-faq-category]');if(category){const target=document.getElementById('faq-'+category.dataset.faqCategory);target?.scrollIntoView({behavior:reducedMotion.matches?'auto':'smooth',block:'start'});target?.querySelector('summary')?.focus({preventScroll:true})}
 });
-infoPages.proof.body=()=>'<section class="proof-feature"><h3>Watch the details in motion</h3><p>Seller-supplied videos show real-life appearance examples. Each clip is an example, not an exact preview of your build.</p><div class="proof-video-grid">'+clips.map(c=>'<button class="proof-video-card" data-clip="'+c.id+'" aria-label="Play '+c.title+'"><img src="assets/proof/'+c.id+'.webp" loading="lazy" decoding="async" alt=""><span class="video-play" aria-hidden="true">▶</span><span class="video-title">'+c.title+'</span></button>').join('')+'</div></section><section class="proof-feature"><h3>Customer feedback</h3><p>Provided by the seller; names masked for privacy. Purchase verification has not been independently checked.</p><div class="von-testimonials">'+testimonials.map(t=>'<article class="von-review"><div class="review-person"><span class="review-avatar">'+t.initials+'</span><div><strong>'+t.name+'</strong><small>Customer feedback</small></div><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span></div><blockquote>“'+t.quote+'”</blockquote>'+(t.note?'<small class="review-context">'+t.note+'</small>':'')+'</article>').join('')+'</div></section><section class="proof-feature"><h3>Inspect your configuration</h3><div class="proof-grid selected-proof"><figure><img src="'+watchURL(get(bases,state.base))+'" alt="Selected original watch"><figcaption>Original base photo</figcaption></figure>'+(state.bezel!=='resin'?'<figure><img src="'+bezelURL(get(bezels,state.bezel),state.metal)+'" alt="Replacement bezel"><figcaption>Bezel photo</figcaption></figure>':'')+'</div><button class="secondary wide-button" data-view="custom">Inspect full-size photos</button></section><div class="proof-verified"><h3>Have a question about a watch?</h3>'+contactLink()+'<a class="profile-link" href="'+sellerProfile+'" target="_blank" rel="noopener noreferrer">Depop · @von_sells_swag</a></div>';
+const reviewCard=t=>'<article class="von-review"><div class="review-person"><span class="review-avatar">'+t.initials+'</span><div><strong>'+t.name+'</strong><small>Customer feedback</small></div><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span></div><blockquote>“'+t.quote+'”</blockquote>'+(t.note?'<small class="review-context">'+t.note+'</small>':'')+'</article>';
+infoPages.proof.body=()=>'<section class="proof-feature proof-reviews"><h3>Customer reviews</h3><p>Seller-supplied feedback; names masked. Purchase verification has not been independently checked.</p><div class="von-testimonials">'+testimonials.map(reviewCard).join('')+'</div></section><section class="proof-feature"><h3>Watch footage <span class="clip-count">'+clips.length+' clips</span></h3><p>Real-life appearance examples — not exact previews of your build.</p><div class="proof-video-grid">'+clips.map(c=>'<button class="proof-video-card" data-clip="'+c.id+'" aria-label="Play '+c.title+'"><img src="assets/proof/'+c.id+'.webp" loading="lazy" decoding="async" alt=""><span class="video-play" aria-hidden="true">▶</span><span class="video-title">'+c.title+'</span></button>').join('')+'</div></section><section class="proof-feature"><h3>Inspect your configuration</h3><div class="proof-grid selected-proof"><figure><img src="'+watchURL(get(bases,state.base))+'" alt="Selected original watch"><figcaption>Original base photo</figcaption></figure>'+(state.bezel!=='resin'?'<figure><img src="'+bezelURL(get(bezels,state.bezel),state.metal)+'" alt="Replacement bezel"><figcaption>Bezel photo</figcaption></figure>':'')+'</div><button class="secondary wide-button" data-view="custom">Inspect full-size photos</button></section><div class="proof-verified"><h3>Have a question about a watch?</h3>'+contactLink()+'<a class="profile-link" href="'+sellerProfile+'" target="_blank" rel="noopener noreferrer">Depop · @von_sells_swag</a></div>';
 infoPages.faq.title='FAQ';
 infoPages.faq.body=()=>'<p class="faq-intro">From picking a bezel to opening your package.</p><div class="faq-nav" aria-label="FAQ categories">'+FAQ_GROUPS.map(([title],i)=>'<button data-faq-category="'+i+'">'+title+'</button>').join('')+'</div>'+FAQ_GROUPS.map(([title,qa],i)=>'<section class="faq-group" id="faq-'+i+'"><h3>'+title+'</h3>'+qa.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</section>').join('')+'<div class="faq-contact"><h3>Still have questions?</h3>'+contactLink()+'</div>';
 infoPages.social.body=()=>'<h3>VON Atelier</h3><p>Independent custom-watch concept. Not affiliated with CASIO.</p>'+contactLink()+'<a class="profile-link" href="'+sellerProfile+'" target="_blank" rel="noopener noreferrer">Depop · @von_sells_swag</a><p>For order support, include your order reference in your direct message.</p>';
