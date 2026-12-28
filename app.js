@@ -64,6 +64,8 @@ const basePrice=b=>Math.floor(b.price*(100-BASE_DISCOUNT)/100);
 const baseSavings=b=>b.price-basePrice(b);
 const total=c=>basePrice(get(bases,c.base))+get(bezels,c.bezel).price;
 const totalSavings=items=>items.reduce((n,c)=>n+baseSavings(get(bases,c.base))*qty(c),0);
+const shortBase=b=>({'95-black':'9:5 Black','95-white':'9:5 White','95-red':'9:5 Red / Black','95-solid-red':'9:5 Red','late-black':'Late Black','late-white':'Late White','late-blue':'Late Blue','dept-black':'Dept. Black','dept-white':'Dept. White'}[b.id]||b.name);
+const shortMetal=m=>m==='gold'?'Gold':m==='rose'?'Rose gold':'Silver';
 const metalName=c=>c.bezel==='resin'?'Resin':get(metals,c.metal).name;
 const buildName=c=>get(bases,c.base).name+' / '+metalName(c);
 // Photographic compositor. Source images remain unchanged. Each watch's
@@ -193,9 +195,9 @@ reducedMotion.addEventListener?.('change',()=>{
 document.addEventListener('visibilitychange',()=>document.body.classList.toggle('motion-paused',document.hidden));
 if('IntersectionObserver' in window)new IntersectionObserver(([e])=>e.target.classList.toggle('is-offscreen',!e.isIntersecting),{threshold:0.05}).observe($('.stage'));
 function canvas(id,w=150,h=170){return '<canvas data-preview="'+id+'" width="'+w+'" height="'+h+'" aria-hidden="true"></canvas>'}
-function baseCard(b){return '<button class="option '+(state.base===b.id?'selected':'')+'" data-base="'+b.id+'" aria-pressed="'+(state.base===b.id)+'"><img class="product-photo" src="'+thumbURL(b)+'" alt="" width="252" height="252" loading="lazy" decoding="async"><strong>'+b.name+'</strong><small>'+money(basePrice(b))+'</small></button>'}
+function baseCard(b){return '<button class="option '+(state.base===b.id?'selected':'')+'" data-base="'+b.id+'" aria-label="'+b.name+' · '+money(basePrice(b))+'" aria-pressed="'+(state.base===b.id)+'"><img class="product-photo" src="'+thumbURL(b)+'" alt="" width="252" height="252" loading="lazy" decoding="async"><strong><span class="desktop-label">'+b.name+'</span><span class="mobile-label">'+shortBase(b)+'</span></strong><small>'+money(basePrice(b))+'</small></button>'}
 function sectionTitle(h,p){return '<div class="intro"><h2>'+h+'</h2><p>'+p+'</p></div>'}
-const trustLinks=()=>'<div class="trust-links"><button data-info="proof">Product photos &amp; proof</button><button data-info="delivery">Shipping &amp; returns</button><button data-info="faq">FAQ</button></div>';
+
 
 let lastPanelSignature='',lastPanelStep=-1,lastBezelThumbnailMetal='';
 function refreshSelection(panel){
@@ -219,11 +221,12 @@ function renderPanel(){
  const sig=[String(step),step===1?state.base:step===2?JSON.stringify(state):''].join(':');
  if(sig===lastPanelSignature){refreshSelection(panel);if(step===1)updateBezelControls(panel);return}
  const changed=lastPanelStep!==step&&lastPanelStep!==-1;lastPanelStep=step;lastPanelSignature=sig;
- if(step===0)panel.innerHTML=sectionTitle('Choose your G-SHOCK.','Choose your base watch. Ice is optional.')+'<div class="base-price-offer"><span class="discount-mark">25% off base · rounded down</span><span><b>'+cents(basePrice(b))+'</b> <small>Previous builder price '+cents(b.price)+'</small></span></div>'+trustLinks()+'<div class="section-label">Custom dials <span>From '+money(basePrice(b))+'</span></div><div class="options">'+bases.map(baseCard).join('')+'</div>';
+ if(step===0)panel.innerHTML=sectionTitle('Choose a dial','Choose your base watch. Ice is optional.')+'<div class="base-price-offer"><span class="discount-mark">25% off base</span><span><b>'+cents(basePrice(b))+'</b> <small><s>'+cents(b.price)+'</s></small></span></div>'+'<div class="section-label">Custom dials <span>From '+money(basePrice(b))+'</span></div><div class="options">'+bases.map(baseCard).join('')+'</div>';
  if(step===1){
-  panel.innerHTML=sectionTitle('Choose your ice.','Pick a bezel and metal finish. Original resin adds $0.')+trustLinks()+
+  panel.innerHTML=sectionTitle('Choose your ice','Pick a bezel and metal finish. Original resin adds $0.')+
    '<div class="section-label">Bezel style</div><div class="options">'+bezels.map(z=>'<button class="option bezel '+(state.bezel===z.id?'selected':'')+'" data-bezel="'+z.id+'" aria-pressed="'+(state.bezel===z.id)+'">'+canvas('z-'+z.id,180,150)+'<strong>'+z.name+'</strong><small>'+(z.price?'+'+money(z.price):'Included')+'</small></button>').join('')+'</div>'+
    '<div id="metalChoices"><div class="section-label">Metal finish</div><div class="finishes">'+metals.map(m=>'<button class="option finish '+(state.metal===m.id?'selected':'')+'" data-metal="'+m.id+'" aria-pressed="'+(state.metal===m.id)+'"><span class="swatch" style="background:linear-gradient(135deg,'+m.colors.join(',')+')"></span><strong>'+m.name+'</strong></button>').join('')+'</div></div><p id="resinNote" class="disclaimer" hidden>Original resin keeps the original watch case. No metal finish is needed.</p>';
+  panel.querySelector('.intro').after(panel.querySelector('#metalChoices'));
   lastBezelThumbnailMetal='';updateBezelControls(panel);
  }
  if(step===2){
@@ -234,13 +237,14 @@ function renderPanel(){
    ['Bezel',z.name,z.price?'+'+money(z.price):'Included',1,z.asset?photo(bezelURL(z,state.metal)):photo(watchURL(b))],
    ['Metal finish',metalName(state),'Included',1,'<span class="review-thumb"><span class="review-swatch" style="background:linear-gradient(135deg,'+((z.id==='resin')?['#d9dad5','#656963'].join(','):metal.colors.join(','))+')"></span></span>']
   ];
-  panel.innerHTML=sectionTitle('Review your build.','Check your selections, total and included items.')+trustLinks()+
+  panel.innerHTML=sectionTitle('Review your build','Check your selections, total and included items.')+
    '<div class="review-card">'+rows.map(([title,val,price,i,thumb])=>'<div class="review-row">'+thumb+'<div><small>'+title+'</small><b>'+val+'</b></div><span>'+price+'</span><button data-edit="'+i+'">Edit</button></div>').join('')+'<div class="review-discount"><span>25% base savings (included)</span><strong>'+cents(baseSavings(b))+'</strong></div><div class="review-total"><span>Watch total</span><span>'+cents(total(state))+'</span></div></div>'+
-   '<div class="package-heading"><div><h3>Included with your watch</h3><p>Estimated values · included free</p></div><span class="gift-value">'+cents(extrasValue)+' in extras</span></div><div class="package-card"><ul class="package-list">'+includedItems.map(item=>'<li><span class="package-icon">'+icon(item.icon)+'</span><span class="package-name">'+item.name+(item.note?'<small>'+item.note+'</small>':'')+'</span><span class="package-qty">1×</span>'+struckValue(item.value)+'</li>').join('')+'</ul>'+
-   '<div class="extras-summary"><span>Estimated value '+struckValue(extrasValue)+'</span><div><b>Your extras total</b><strong>$0.00</strong></div><small>All six are complimentary with your watch.</small></div></div>'+
+   '<details class="included-details" open><summary><span>Included with your watch</span><b>6 items · Free</b></summary><div class="package-card"><ul class="package-list">'+includedItems.map(item=>'<li><span class="package-icon">'+icon(item.icon)+'</span><span class="package-name">'+item.name+(item.note?'<small>'+item.note+'</small>':'')+'</span><span class="package-qty">1×</span>'+struckValue(item.value)+'</li>').join('')+'</ul>'+
+   '<div class="extras-summary"><span>Estimated value '+struckValue(extrasValue)+'</span><div><b>Your extras total</b><strong>$0.00</strong></div><small>All six are complimentary with your watch.</small></div></div></details>'+
    '<div class="review-bottom">'+shippingOffer()+'<div class="order-total"><span>Order total <small>USD · including extras and shipping</small></span><strong>'+cents(total(state))+'</strong></div><div class="payment-plans"><h3>Planned payment methods</h3>'+paymentBadges()+paymentPolicy(total(state))+'</div></div>'+
    '<section class="review-questions"><h3>Before you order</h3><details><summary>What will the finished watch look like?</summary><p>This is a composite of the base and bezel photographs, not a photograph of your exact finished build. <button data-info="proof" class="inline-link">See source photos</button>.</p></details><details><summary>When will it ship? Can I return it?</summary><p>Delivery estimates, return eligibility, and any warranty on the modified watch must be confirmed before a real purchase. <button data-info="delivery" class="inline-link">Shipping &amp; returns</button>.</p></details><details><summary>Who am I buying from?</summary><p>VON Atelier is an independent custom-watch concept, not affiliated with CASIO. <button data-info="social" class="inline-link">Seller information</button>.</p></details></section><button class="secondary share" id="share">Copy shareable build link</button><p class="disclaimer">Accessory amounts are estimated values, not previous selling prices. Product preview composed from separate photographs. Pricing and availability are provisional. G-SHOCK and CASIO are their respective owners’ trademarks.</p>';
  }
+ if(step===2)syncIncludedDetails();
  if(changed&&!reducedMotion.matches&&panel.animate)panel.animate([{opacity:.64,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:200,easing:'cubic-bezier(.2,.75,.3,1)'});
 }
 let priceAnimation=null;
@@ -250,6 +254,10 @@ function updatePreview(){
  $('#buildDetail').textContent='GA-2100 · '+get(bezels,state.bezel).name+' · '+metalName(state);
  $('#previewMode').textContent=photoMode?'ORIGINAL BASE PHOTO':'CUSTOM PREVIEW';
  const b=get(bases,state.base),z=get(bezels,state.bezel);
+ $('#mobileBaseChip').textContent=shortBase(b);
+ $('#mobileIceChip').textContent=z.id==='resin'?'Original resin':z.name+' · '+shortMetal(state.metal);
+ $('#mobileIceChip').setAttribute('aria-label','Change ice: '+$('#mobileIceChip').textContent);
+ $('#mobileBaseChip').setAttribute('aria-label','Change dial: '+b.name);
  $('#stageTotal').textContent=money(total(state));
  $('#choiceSummary').innerHTML=[['Base',b.name,money(basePrice(b))],['Bezel',z.name,z.price?'+'+money(z.price):'Included'],['Finish',metalName(state),'+$0']].map(([label,name,price])=>'<div class="choice-row"><span>'+label+'</span><b>'+name+'</b><strong>'+price+'</strong></div>').join('')+'<div class="choice-row base-savings"><span>Base savings included</span><b></b><strong>'+cents(baseSavings(b))+'</strong></div>';
  const totalElement=$('#total'),nextPrice=money(total(state));
@@ -258,13 +266,18 @@ function updatePreview(){
   if(!reducedMotion.matches&&totalElement.animate){priceAnimation?.cancel();priceAnimation=totalElement.animate([{transform:'translateY(3px)',opacity:.5},{transform:'translateY(0)',opacity:1}],{duration:180,easing:'ease-out'})}
  }
  $('#bagCount').textContent=cartCount();$('#bag').setAttribute('aria-label','Open shopping bag, '+cartCount()+' '+(cartCount()===1?'item':'items'));
- const button=$('#photoToggle');button.hidden=state.bezel==='resin';button.textContent=photoMode?'View custom build':'View original watch';
+ const button=$('#photoToggle');button.hidden=state.bezel==='resin';button.textContent=photoMode?'Custom':'Original';button.setAttribute('aria-label',photoMode?'View custom build':'View original watch');
 }
-function render(){write('von-config-v2',state);updatePreview();renderPanel();document.querySelectorAll('[data-step]').forEach(t=>{let n=Number(t.dataset.step);t.classList.toggle('active',n===step);t.classList.toggle('done',n<step);t.setAttribute('aria-current',n===step?'step':'false')});$('#back').hidden=step===0;$('#next').textContent=['Choose ice','Review build',editIndex>=0?'Update bag':'Add to bag'][step];$('#checkoutNow').hidden=step!==2}
+function render(){document.body.dataset.studioStep=String(step);write('von-config-v2',state);updatePreview();renderPanel();document.querySelectorAll('[data-step]').forEach(t=>{let n=Number(t.dataset.step);t.classList.toggle('active',n===step);t.classList.toggle('done',n<step);t.setAttribute('aria-current',n===step?'step':'false')});$('#back').hidden=step===0;$('#next').textContent=['Choose ice','Review build',editIndex>=0?'Update bag':'Add to bag'][step];$('#checkoutNow').hidden=step!==2}
 function setStep(n){const prev=step;step=Math.max(0,Math.min(2,n));render();if(prev!==step){window.scrollTo({top:0,behavior:reducedMotion.matches?'auto':'smooth'});const h=$('#panelContent h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
+$('#mobileBaseChip').onclick=()=>setStep(0);
+$('#mobileIceChip').onclick=()=>setStep(1);
+document.querySelector('[data-home]').onclick=()=>{$('#mobileMenu').close();setStep(0)};
 const priceQuery=window.matchMedia('(min-width:761px)');
 const syncPricing=()=>{$('#stagePricing').open=priceQuery.matches};
 syncPricing();priceQuery.addEventListener?.('change',syncPricing);
+function syncIncludedDetails(){const d=$('.included-details');if(d)d.open=priceQuery.matches}
+priceQuery.addEventListener?.('change',syncIncludedDetails);
 
 let toastTimer;function toast(t){const el=$('#toast');const active=[...document.querySelectorAll('dialog[open]')].at(-1)||document.body;active.append(el);el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied to clipboard')}catch{const previous=document.activeElement;const a=document.createElement('textarea');a.value=t;a.className='clipboard-temp';const active=[...document.querySelectorAll('dialog[open]')].at(-1)||document.body;active.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();previous?.focus?.({preventScroll:true});if(ok)toast('Copied to clipboard');else{$('#copyFallbackText').value=t;$('#copyFallback').showModal();$('#copyFallbackText').focus();$('#copyFallbackText').select()}}}

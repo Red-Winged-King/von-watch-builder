@@ -65,3 +65,10 @@ Date: December 27, 2026. This is a simulated customer journey and browser QA, no
 ## V12 whole-dollar pricing
 - Tested all 252 base / bezel / metal combinations; only $74, $143, $153 totals are possible, with $25 base savings. One-watch checkout logic remains unchanged.
 - Updated backend allowed link/order amounts to 7400, 14300, 15300 cents. Live checkout remains disabled.
+
+## V13 — photo-first mobile studio
+- Reallocated mobile height to the actual watch canvas (43% of small viewport for the stage; 39% on short screens), sticky under a compact header, with only two edit chips below it.
+- Neutral primary/selected controls, no pulsing glow or particles; retained decoded-photo transitions, quiet idle motion, and reduced-motion handling.
+- Two-column dial choices with compact names, finish selection ahead of bezel choices, one-row mobile review actions, included accessories accordioned, and a full-height navigation sheet.
+- Removed redundant proof/shipping/FAQ shortcut row (all destinations remain in navigation). Previous base price is crossed out and free shipping has a truck icon.
+- QA: 390×844 and 320×640 browser viewport isolation; tested dial and ice steps, gold selection, price, review, single-watch demo checkout, cart, navigation. Payment/OAuth activation remains unchanged.
