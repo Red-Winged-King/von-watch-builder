@@ -605,3 +605,125 @@ body.is-contact-preview .checkout-dialog.glass-inquiry .co-head .close{backgroun
  .glass-inquiry .inquiry-video-surface{min-height:98px}
  .glass-inquiry .inquiry-pay-heading h3{font-size:22px}
 }
+
+/* V19 — open-air cylindrical cover flow. A transparent stage, with light on the cards. */
+.glass-inquiry #checkoutReviews{margin:0 0 6px;overflow:visible}
+.glass-inquiry .floating-reviews{
+ padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+ backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible;isolation:auto;
+}
+.glass-inquiry .floating-reviews::before{display:none}
+.floating-reviews-title{
+ margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;color:var(--ink);font-size:15px;line-height:1.16;letter-spacing:.19em;font-weight:850;
+ text-shadow:0 2px 17px rgba(255,37,78,.64);
+ animation:review-title-float 4s ease-in-out infinite;position:relative;z-index:2;
+}
+.floating-reviews-title span{display:grid;justify-items:center;gap:3px;margin-top:5px}
+.floating-reviews-title span::before,.floating-reviews-title span::after{
+ content:"";display:block;flex:none;height:2px;border-radius:999px;
+ background:linear-gradient(90deg,transparent,#ff4d70 25%,#ff97aa 50%,#ff4d70 75%,transparent);
+ box-shadow:0 0 9px #ff3b63,0 0 18px #ff245477;
+}
+.floating-reviews-title span::before{width:75px}
+.floating-reviews-title span::after{width:37px;opacity:.85}
+@keyframes review-title-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+
+.glass-inquiry .review-carousel-viewport{
+ --review-cylinder-radius:clamp(155px,64cqw,410px);
+ container-type:inline-size;
+ perspective:850px;perspective-origin:50% 47%;
+ height:148px;overflow:hidden;isolation:isolate;
+ -webkit-mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent);
+ mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent);
+ touch-action:pan-y;
+}
+.glass-inquiry .floating-review-card{
+ --review-angle:0deg;--review-opacity:1;
+ top:13px;bottom:14px;width:71%;max-width:470px;
+ transform:translateX(-50%) translateZ(calc(-1 * var(--review-cylinder-radius))) rotateY(var(--review-angle)) translateZ(var(--review-cylinder-radius));
+ transform-origin:50% 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+ opacity:var(--review-opacity);
+ border-color:rgba(255,110,145,.54);
+ background:linear-gradient(145deg,rgba(255,57,95,.15),var(--glass-shine) 35%,transparent 90%),var(--glass-panel);
+ box-shadow:inset 0 1px 2px #ffffff30,inset 0 -1px 10px #ff2a4f20,0 0 16px #ff24545c,0 0 8px #ff245440;
+ transition:transform .87s cubic-bezier(.22,.84,.16,1),opacity .7s ease,border-color .65s,box-shadow .65s;
+}
+.glass-inquiry .floating-review-card[data-position=current]{
+ --review-angle:0deg;--review-opacity:1;z-index:4;cursor:pointer;
+ border-color:rgba(255,105,139,.86);
+ box-shadow:inset 0 1px 2px #ffffff46,inset 0 0 15px #ff27572a,0 0 14px #ff2c627d,0 0 27px #ff24544a,0 7px 16px #0004;
+}
+.glass-inquiry .floating-review-card[data-position=prev]{--review-angle:-58deg;--review-opacity:.61;z-index:2}
+.glass-inquiry .floating-review-card[data-position=next]{--review-angle:58deg;--review-opacity:.61;z-index:2}
+.glass-inquiry .floating-review-card[data-position=hidden]{--review-angle:126deg;--review-opacity:0;z-index:0;pointer-events:none}
+.glass-inquiry .floating-review-card[data-position=hidden][data-hidden-side=prev]{--review-angle:-126deg}
+.glass-inquiry .floating-review-card.review-reset{transition:none!important}
+.glass-inquiry .floating-review-card:focus-visible{outline:2px solid #ff9eb0;outline-offset:2px}
+.glass-inquiry .floating-review-card[data-position=current] .floating-stars{color:#ffde7b;text-shadow:0 0 10px #ffb73d85}
+[data-theme=light] .glass-inquiry .floating-review-card[data-position=current] .floating-stars{color:#995900;text-shadow:none}
+[data-theme=light] .glass-inquiry .floating-review-card{background:linear-gradient(145deg,#ffbbcb55,transparent 64%),rgba(255,255,255,.86);border-color:#ff708e}
+[data-theme=light] .floating-reviews-title{color:#271b21;text-shadow:0 2px 16px #ff658f55}
+.floating-reviews-footer{display:flex;justify-content:center;align-items:center;margin-top:-3px;position:relative;z-index:3}
+.floating-reviews-footer .floating-proof-link{
+ border:0;background:transparent;color:var(--ink);font:inherit;font-size:11px;font-weight:720;line-height:1.2;
+ display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:4px 12px;text-decoration:underline;
+ text-decoration-color:#ff7498a8;text-underline-offset:4px;transition:color .24s,transform .24s;
+}
+.floating-reviews-footer .floating-proof-link:hover{color:var(--pay-red-bright);transform:translateY(-2px)}
+.floating-reviews-footer .floating-proof-link span{display:inline-block;transition:transform .24s}
+.floating-reviews-footer .floating-proof-link:hover span{transform:translate(2px,-2px)}
+@media(max-width:760px){
+ body.is-contact-preview .checkout-dialog.glass-inquiry:has(.inquiry-checkout){padding:9px 7px 10px;max-height:calc(100dvh - 8px)}
+ .glass-inquiry #checkoutReviews{margin-bottom:6px}
+ .floating-reviews-title{font-size:13px;letter-spacing:.16em}
+ .floating-reviews-title span{margin-top:4px;gap:2px}
+ .floating-reviews-title span::before{width:60px}
+ .floating-reviews-title span::after{width:30px}
+ .glass-inquiry .review-carousel-viewport{height:140px;perspective:660px;--review-cylinder-radius:clamp(150px,70cqw,330px)}
+ .glass-inquiry .floating-review-card{width:76%;top:13px;bottom:13px;border-radius:15px;grid-template-columns:50px minmax(0,1fr);gap:8px;padding:7px 9px}
+ .glass-inquiry .floating-review-card[data-position=prev]{--review-angle:-55deg}
+ .glass-inquiry .floating-review-card[data-position=next]{--review-angle:55deg}
+ .floating-reviews-footer .floating-proof-link{min-height:23px;font-size:10.5px;padding:3px 10px}
+}
+@media(max-width:360px){
+ .glass-inquiry .floating-review-card{width:79%;grid-template-columns:42px minmax(0,1fr);gap:7px;padding:6px 7px}
+ .glass-inquiry .review-carousel-viewport{height:143px}
+ .floating-review-copy blockquote{font-size:11px}
+}
+@media(max-width:760px) and (max-height:710px){
+ .glass-inquiry .review-carousel-viewport{height:126px}
+ .glass-inquiry .floating-review-card{top:10px;bottom:10px}
+ .glass-inquiry #checkoutReviews{margin-bottom:4px}
+ .floating-reviews-title{font-size:12px}
+ .floating-reviews-footer .floating-proof-link{min-height:23px;padding-block:3px}
+ .glass-inquiry .inquiry-checkout{gap:7px;padding:8px 10px 9px}
+}
+@media(max-width:360px) and (max-height:710px){
+ .glass-inquiry .review-carousel-viewport{height:131px}
+}
+@media(max-width:760px) and (max-height:610px){
+ body.is-contact-preview .checkout-dialog.glass-inquiry:has(.inquiry-checkout){padding:6px 6px 7px}
+ .glass-inquiry .review-carousel-viewport{height:121px}
+ .glass-inquiry .floating-review-card{top:8px;bottom:8px}
+ .glass-inquiry .inquiry-checkout .contact-channels{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .glass-inquiry .inquiry-checkout .contact-channel{grid-template-columns:25px minmax(0,1fr);gap:6px;padding:6px;min-height:49px;border-radius:12px}
+ .glass-inquiry .contact-channel .channel-mark{width:25px;height:25px;font-size:10px;border-radius:7px}
+ .glass-inquiry .contact-channel b{font-size:12px}
+ .glass-inquiry .contact-channel small{font-size:9px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+ .glass-inquiry .contact-channel .contact-arrow{display:none}
+ .glass-inquiry .inquiry-pay-heading h3{font-size:21px}
+ .glass-inquiry .inquiry-pay-heading p{font-size:10.5px}
+ .glass-inquiry .inquiry-checkout .contact-copy{min-height:35px}
+}
+@media(max-width:760px) and (max-height:525px){
+ .glass-inquiry .review-carousel-viewport{height:109px}
+ .glass-inquiry .floating-review-card{top:5px;bottom:5px}
+ .glass-inquiry .inquiry-checkout .contact-watch canvas{height:78px}
+ .glass-inquiry .inquiry-video-surface{min-height:78px}
+ .glass-inquiry .inquiry-checkout{gap:6px;padding:6px 9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .floating-reviews-title{animation:none}
+ .glass-inquiry .floating-review-card{transition:none!important}
+}

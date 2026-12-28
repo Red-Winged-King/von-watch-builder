@@ -118,25 +118,41 @@ function contactChannels(){
 let stopInquiryMedia=()=>{};
 function inquiryReviewHalo(){
  const reviews=testimonials.filter(t=>!t.note);
- return '<section class="floating-reviews" aria-label="Customer reviews"><div class="floating-reviews-head"><div><span class="review-header-star" aria-hidden="true">★</span> Customer reviews</div><div><button type="button" id="inquiryReviewPause" aria-label="Pause review rotation">Ⅱ</button><button type="button" data-info="proof" class="floating-proof-link">All reviews ↗</button></div></div><div class="review-carousel-viewport" aria-roledescription="carousel">'+reviews.map((t,i)=>'<article class="floating-review-card" data-review-index="'+i+'" data-position="hidden" aria-hidden="true"><img src="'+t.photo+'" alt="Watch photo supplied with review" decoding="async"><div class="floating-review-copy"><span class="floating-stars" aria-label="5 out of 5 stars">★★★★★</span><blockquote>“'+esc(t.quote)+'”</blockquote><small>'+esc(t.name)+' · Seller-supplied</small></div></article>').join('')+'</div></section>';
+ return '<section class="floating-reviews" aria-label="Customer reviews"><h3 class="floating-reviews-title">CUSTOMER REVIEWS<span aria-hidden="true"></span></h3><div class="review-carousel-viewport" aria-roledescription="carousel" aria-label="Rotating customer reviews">'+reviews.map((t,i)=>'<article class="floating-review-card" data-review-index="'+i+'" data-position="hidden" aria-hidden="true"><img src="'+t.photo+'" alt="Watch photo supplied with review" decoding="async"><div class="floating-review-copy"><span class="floating-stars" aria-label="5 out of 5 stars">★★★★★</span><blockquote>“'+esc(t.quote)+'”</blockquote><small>'+esc(t.name)+' · Seller-supplied</small></div></article>').join('')+'</div><div class="floating-reviews-footer"><button type="button" data-info="proof" class="floating-proof-link">View all reviews <span aria-hidden="true">↗</span></button></div></section>';
 }
 function inquiryMedia(){
  return '<section class="inquiry-media" aria-label="Example watch footage"><button type="button" id="inquiryVideoPlay" class="inquiry-video-surface" aria-label="Play reference watch video" title="Tap to play or pause reference footage"><video id="checkoutMiniVideo" muted playsinline preload="none" aria-hidden="true"></video></button></section>';
 }
 function bindInquiryMedia(c){
- const reviewsRoot=$('#checkoutReviews'),video=$('#checkoutMiniVideo'),play=$('#inquiryVideoPlay'),pause=$('#inquiryReviewPause');
+ const reviewsRoot=$('#checkoutReviews'),video=$('#checkoutMiniVideo'),play=$('#inquiryVideoPlay');
  const reviewCards=[...reviewsRoot.querySelectorAll('.floating-review-card')];
  let reviewIndex=0,clipIndex=Math.max(0,clips.findIndex(v=>v.id===(c.metal==='gold'?'clip-14':c.metal==='rose'?'work-0':'clip-15')));
  let rotate=!reducedMotion.matches,videoWanted=!reducedMotion.matches&&!navigator.connection?.saveData;
  let timer=0,closed=false;
  const onscreen=()=>!closed&&$('#checkout').open&&!$('#info').open&&!$('#clipDialog').open&&!document.hidden;
- const renderQuote=()=>reviewCards.forEach((card,i)=>{
-  const delta=(i-reviewIndex+reviewCards.length)%reviewCards.length;
-  const pos=delta===0?'current':delta===1?'next':delta===reviewCards.length-1?'prev':'hidden';
-  card.dataset.position=pos;card.setAttribute('aria-hidden',String(pos!=='current'));
- });
- const updateControl=()=>{pause.textContent=rotate?'Ⅱ':'▶';pause.setAttribute('aria-label',rotate?'Pause review rotation':'Resume review rotation')};
- const syncTimer=()=>{clearInterval(timer);if(rotate&&onscreen())timer=setInterval(()=>{if(reviewsRoot.matches(':focus-within'))return;reviewIndex=(reviewIndex+1)%reviewCards.length;renderQuote()},4600)};
+ const deck=reviewsRoot.querySelector('.review-carousel-viewport');
+ let gestureX=null,gestureY=null,ignoreClickUntil=0,hovered=false;
+ const renderQuote=()=>{
+  reviewCards.forEach((card,i)=>{
+   const delta=(i-reviewIndex+reviewCards.length)%reviewCards.length;
+   const pos=delta===0?'current':delta===1?'next':delta===reviewCards.length-1?'prev':'hidden';
+   const from=card.dataset.position;
+   // An invisible card wraps around the back of the cylinder before it comes forward.
+   if(from==='hidden'&&(pos==='prev'||pos==='next')){
+    card.classList.add('review-reset');card.dataset.hiddenSide=pos;
+    card.getBoundingClientRect();card.classList.remove('review-reset');
+    card.getBoundingClientRect();
+   }
+   if(pos==='hidden'&&(from==='prev'||from==='next'))card.dataset.hiddenSide=from;
+   card.dataset.position=pos;
+   card.setAttribute('aria-hidden',String(pos!=='current'));
+   card.tabIndex=pos==='current'?0:-1;
+   if(pos==='current')card.title='Tap to pause or resume reviews. Swipe or use arrow keys to browse.';
+   else card.removeAttribute('title');
+  });
+ };
+ const shiftReview=delta=>{reviewIndex=(reviewIndex+delta+reviewCards.length)%reviewCards.length;renderQuote();syncTimer()};
+ const syncTimer=()=>{clearInterval(timer);if(rotate&&onscreen())timer=setInterval(()=>{if(hovered||reviewsRoot.matches(':focus-within'))return;shiftReview(1)},4600)};
  const setVideo=()=>{loadWatchClip(video,clips[clipIndex]);if(videoWanted&&onscreen())video.play().catch(()=>{})};
  const syncVideo=()=>{if(videoWanted&&onscreen())video.play().catch(()=>{});else video.pause()};
  const advance=()=>{clipIndex=(clipIndex+1)%clips.length;setVideo()};
@@ -145,14 +161,34 @@ function bindInquiryMedia(c){
  video.onended=()=>{if(videoWanted&&onscreen())advance()};
  video.onerror=()=>play.setAttribute('aria-label','Retry reference watch video');
  play.onclick=()=>{videoWanted=video.paused;if(videoWanted&&video.error)setVideo();syncVideo()};
- pause.onclick=()=>{rotate=!rotate;updateControl();if(rotate)pause.blur();syncTimer()};
  reviewsRoot.querySelectorAll('[data-info="proof"]').forEach(b=>b.addEventListener('click',()=>{video.pause();clearInterval(timer)}));
- reviewCards.forEach(card=>card.addEventListener('click',()=>{if(card.dataset.position==='prev'||card.dataset.position==='next'){reviewIndex=Number(card.dataset.reviewIndex);renderQuote();syncTimer()}}));
+ // Pause on hover or by tapping the active card; no separate pause control.
+ deck.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hovered=true});
+ deck.addEventListener('pointerleave',()=>{hovered=false;syncTimer()});
+ deck.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){gestureX=e.clientX;gestureY=e.clientY}});
+ deck.addEventListener('pointercancel',()=>{gestureX=null;gestureY=null});
+ deck.addEventListener('pointerup',e=>{
+  if(gestureX===null)return;
+  const dx=e.clientX-gestureX,dy=e.clientY-gestureY;gestureX=null;gestureY=null;
+  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){ignoreClickUntil=performance.now()+450;shiftReview(dx<0?1:-1)}
+ });
+ reviewCards.forEach(card=>{
+  card.addEventListener('click',()=>{
+   if(performance.now()<ignoreClickUntil)return;
+   if(card.dataset.position==='prev'||card.dataset.position==='next'){reviewIndex=Number(card.dataset.reviewIndex);renderQuote();card.blur();syncTimer()}
+   else if(card.dataset.position==='current'){rotate=!rotate;card.blur();syncTimer()}
+  });
+  card.addEventListener('keydown',e=>{
+   if(card.dataset.position!=='current')return;
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();shiftReview(e.key==='ArrowRight'?1:-1);reviewCards[reviewIndex].focus({preventScroll:true})}
+   else if(e.key===' '||e.key==='Enter'){e.preventDefault();rotate=!rotate;card.blur();syncTimer()}
+  });
+ });
  const visibility=()=>{syncVideo();syncTimer()};
- const motion=()=>{if(reducedMotion.matches){rotate=false;videoWanted=false;updateControl();visibility()}};
+ const motion=()=>{if(reducedMotion.matches){rotate=false;videoWanted=false;visibility()}};
  document.addEventListener('visibilitychange',visibility);reducedMotion.addEventListener?.('change',motion);
  $('#info').addEventListener('close',visibility);$('#clipDialog').addEventListener('close',visibility);
- renderQuote();updateControl();setVideo();syncTimer();
+ renderQuote();setVideo();syncTimer();
  stopInquiryMedia=()=>{closed=true;clearInterval(timer);video.pause();video.removeAttribute('src');video.replaceChildren();video.load();document.removeEventListener('visibilitychange',visibility);reducedMotion.removeEventListener?.('change',motion);$('#info').removeEventListener('close',visibility);$('#clipDialog').removeEventListener('close',visibility)};
 }
 function renderInquiry(c){
