@@ -117,50 +117,53 @@ function contactChannels(){
 // Single visible mini-player; no background playback or eager video downloads.
 let stopInquiryMedia=()=>{};
 function inquiryReviewHalo(){
- return '<section class="inquiry-halo" aria-label="Customer feedback"><div class="halo-line"><span class="halo-stars" aria-label="5 out of 5 stars">★★★★★</span><span>Customer feedback</span><button type="button" id="inquiryReviewPause" aria-label="Pause review rotation">Ⅱ</button></div><div id="inquiryReviewQuote" class="halo-quote"></div><div class="halo-person"><span id="inquiryReviewer"></span><button type="button" data-info="proof">See reviews &amp; proof ↗</button></div></section>';
+ const reviews=testimonials.filter(t=>!t.note);
+ return '<section class="floating-reviews" aria-label="Customer reviews"><div class="floating-reviews-head"><div><span class="review-header-star" aria-hidden="true">★</span> Customer reviews</div><div><button type="button" id="inquiryReviewPause" aria-label="Pause review rotation">Ⅱ</button><button type="button" data-info="proof" class="floating-proof-link">All reviews ↗</button></div></div><div class="review-carousel-viewport" aria-roledescription="carousel">'+reviews.map((t,i)=>'<article class="floating-review-card" data-review-index="'+i+'" data-position="hidden" aria-hidden="true"><img src="'+t.photo+'" alt="Watch photo supplied with review" decoding="async"><div class="floating-review-copy"><span class="floating-stars" aria-label="5 out of 5 stars">★★★★★</span><blockquote>“'+esc(t.quote)+'”</blockquote><small>'+esc(t.name)+' · Seller-supplied</small></div></article>').join('')+'</div></section>';
 }
 function inquiryMedia(){
- return '<section class="inquiry-media" aria-label="Watch footage"><div class="inquiry-clip"><video id="checkoutMiniVideo" muted playsinline preload="none" aria-label="Watch reference footage"></video><button type="button" id="inquiryVideoPlay" class="mini-play" aria-label="Play watch video">▶</button><span class="inquiry-clip-badge">Example footage</span></div><div class="inquiry-video-caption"><span id="inquiryVideoTitle"></span><button type="button" id="inquiryNextVideo" aria-label="Next watch video">›</button></div></section>';
+ return '<section class="inquiry-media" aria-label="Example watch footage"><button type="button" id="inquiryVideoPlay" class="inquiry-video-surface" aria-label="Play reference watch video" title="Tap to play or pause reference footage"><video id="checkoutMiniVideo" muted playsinline preload="none" aria-hidden="true"></video></button></section>';
 }
 function bindInquiryMedia(c){
- const root=$('#checkoutContent'),video=$('#checkoutMiniVideo'),play=$('#inquiryVideoPlay'),next=$('#inquiryNextVideo'),pause=$('#inquiryReviewPause');
- const quotes=testimonials.filter(t=>!t.note);
+ const reviewsRoot=$('#checkoutReviews'),video=$('#checkoutMiniVideo'),play=$('#inquiryVideoPlay'),pause=$('#inquiryReviewPause');
+ const reviewCards=[...reviewsRoot.querySelectorAll('.floating-review-card')];
  let reviewIndex=0,clipIndex=Math.max(0,clips.findIndex(v=>v.id===(c.metal==='gold'?'clip-14':c.metal==='rose'?'work-0':'clip-15')));
  let rotate=!reducedMotion.matches,videoWanted=!reducedMotion.matches&&!navigator.connection?.saveData;
  let timer=0,closed=false;
  const onscreen=()=>!closed&&$('#checkout').open&&!$('#info').open&&!$('#clipDialog').open&&!document.hidden;
- const renderQuote=()=>{
-  const t=quotes[reviewIndex],q=$('#inquiryReviewQuote');
-  q.textContent='“'+t.quote+'”';$('#inquiryReviewer').textContent=t.name+' · Seller-supplied';
-  if(!reducedMotion.matches&&q.animate)q.animate([{opacity:.3,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:290,easing:'ease-out'});
- };
+ const renderQuote=()=>reviewCards.forEach((card,i)=>{
+  const delta=(i-reviewIndex+reviewCards.length)%reviewCards.length;
+  const pos=delta===0?'current':delta===1?'next':delta===reviewCards.length-1?'prev':'hidden';
+  card.dataset.position=pos;card.setAttribute('aria-hidden',String(pos!=='current'));
+ });
  const updateControl=()=>{pause.textContent=rotate?'Ⅱ':'▶';pause.setAttribute('aria-label',rotate?'Pause review rotation':'Resume review rotation')};
- const syncTimer=()=>{clearInterval(timer);if(rotate&&onscreen())timer=setInterval(()=>{if(root.querySelector('.inquiry-halo:hover')||root.querySelector('.inquiry-halo:focus-within'))return;reviewIndex=(reviewIndex+1)%quotes.length;renderQuote()},5600)};
- const setVideo=()=>{loadWatchClip(video,clips[clipIndex]);$('#inquiryVideoTitle').textContent=clips[clipIndex].title; if(videoWanted&&onscreen())video.play().catch(()=>{})};
+ const syncTimer=()=>{clearInterval(timer);if(rotate&&onscreen())timer=setInterval(()=>{if(reviewsRoot.matches(':focus-within'))return;reviewIndex=(reviewIndex+1)%reviewCards.length;renderQuote()},4600)};
+ const setVideo=()=>{loadWatchClip(video,clips[clipIndex]);if(videoWanted&&onscreen())video.play().catch(()=>{})};
  const syncVideo=()=>{if(videoWanted&&onscreen())video.play().catch(()=>{});else video.pause()};
  const advance=()=>{clipIndex=(clipIndex+1)%clips.length;setVideo()};
- video.onplay=()=>{play.textContent='Ⅱ';play.setAttribute('aria-label','Pause watch video')};
- video.onpause=()=>{play.textContent='▶';play.setAttribute('aria-label','Play watch video')};
+ video.onplay=()=>play.setAttribute('aria-label','Pause reference watch video');
+ video.onpause=()=>play.setAttribute('aria-label','Play reference watch video');
  video.onended=()=>{if(videoWanted&&onscreen())advance()};
- video.onerror=()=>{play.textContent='▶';play.setAttribute('aria-label','Retry watch video')};
+ video.onerror=()=>play.setAttribute('aria-label','Retry reference watch video');
  play.onclick=()=>{videoWanted=video.paused;if(videoWanted&&video.error)setVideo();syncVideo()};
- next.onclick=()=>{advance()};
- pause.onclick=()=>{rotate=!rotate;updateControl();syncTimer()};
- root.querySelectorAll('[data-info="proof"]').forEach(b=>b.addEventListener('click',()=>{video.pause();clearInterval(timer)}));
+ pause.onclick=()=>{rotate=!rotate;updateControl();if(rotate)pause.blur();syncTimer()};
+ reviewsRoot.querySelectorAll('[data-info="proof"]').forEach(b=>b.addEventListener('click',()=>{video.pause();clearInterval(timer)}));
+ reviewCards.forEach(card=>card.addEventListener('click',()=>{if(card.dataset.position==='prev'||card.dataset.position==='next'){reviewIndex=Number(card.dataset.reviewIndex);renderQuote();syncTimer()}}));
  const visibility=()=>{syncVideo();syncTimer()};
- document.addEventListener('visibilitychange',visibility);
+ const motion=()=>{if(reducedMotion.matches){rotate=false;videoWanted=false;updateControl();visibility()}};
+ document.addEventListener('visibilitychange',visibility);reducedMotion.addEventListener?.('change',motion);
  $('#info').addEventListener('close',visibility);$('#clipDialog').addEventListener('close',visibility);
  renderQuote();updateControl();setVideo();syncTimer();
- stopInquiryMedia=()=>{closed=true;clearInterval(timer);video.pause();video.removeAttribute('src');video.replaceChildren();video.load();document.removeEventListener('visibilitychange',visibility);$('#info').removeEventListener('close',visibility);$('#clipDialog').removeEventListener('close',visibility)};
+ stopInquiryMedia=()=>{closed=true;clearInterval(timer);video.pause();video.removeAttribute('src');video.replaceChildren();video.load();document.removeEventListener('visibilitychange',visibility);reducedMotion.removeEventListener?.('change',motion);$('#info').removeEventListener('close',visibility);$('#clipDialog').removeEventListener('close',visibility)};
 }
 function renderInquiry(c){
  $('#checkoutTitle').textContent='Contact to pay';
  stopInquiryMedia();stopInquiryMedia=()=>{};
- $('#checkoutContent').innerHTML='<section class="contact-checkout inquiry-checkout">'+inquiryReviewHalo()+'<div class="inquiry-hero"><div class="contact-watch"><canvas id="contactWatch" width="210" height="250" role="img" aria-label="Approximate watch preview"></canvas><div><h3>'+esc(get(bases,c.base).name)+'</h3><p>'+esc(get(bezels,c.bezel).name)+' · '+esc(metalName(c))+'</p><strong>'+cents(total(c))+'</strong><small class="contact-shipping"><img src="assets/icons/shipping.svg" alt="">Free US shipping</small><small class="inquiry-discount">'+esc(discountLabel(c))+'</small></div></div>'+inquiryMedia()+'</div><div class="inquiry-pay-heading"><h3>Contact to pay!</h3><p>Message VON to arrange your order.</p></div>'+contactChannels()+'<button class="secondary contact-copy" id="copyInquiryBuild" type="button">Copy build details</button><p class="contact-footnote">No payments are taken on this preview.</p></section>';
+ $('#checkout').classList.add('glass-inquiry');$('#checkoutReviews').innerHTML=inquiryReviewHalo();$('#checkoutReviews').hidden=false;
+ $('#checkoutContent').innerHTML='<section class="contact-checkout inquiry-checkout"><div class="inquiry-hero"><div class="contact-watch"><canvas id="contactWatch" width="210" height="250" role="img" aria-label="Approximate watch preview"></canvas><div><h3>'+esc(get(bases,c.base).name)+'</h3><p>'+esc(get(bezels,c.bezel).name)+' · '+esc(metalName(c))+'</p><strong>'+cents(total(c))+'</strong><small class="contact-shipping"><img src="assets/icons/shipping.svg" alt="">Free US shipping</small><small class="inquiry-discount">'+esc(discountLabel(c))+'</small></div></div>'+inquiryMedia()+'</div><div class="inquiry-pay-heading"><h3>Contact to pay!</h3><p>Message VON to arrange your order.</p></div>'+contactChannels()+'<button class="secondary contact-copy" id="copyInquiryBuild" type="button">Copy build details</button><p class="contact-footnote">No payments are taken on this preview.</p></section>';
  drawWatch($('#contactWatch'),c);
  $('#copyInquiryBuild').onclick=()=>copyText('VON watch inquiry\n'+desc(c)+'\nFree US shipping\n'+discountLabel(c)+'\nBuild preview: '+buildURL(c));
  if(!$('#checkout').open)$('#checkout').showModal();
- $('#checkout').scrollTop=0;bindInquiryMedia(c);
+ $('#checkout .co-head .close').focus({preventScroll:true});$('#checkout').scrollTop=0;bindInquiryMedia(c);
 }
 openCheckout=function(items,mode){
  if(!Array.isArray(items)||!items.length)return;
@@ -168,7 +171,7 @@ openCheckout=function(items,mode){
  if(!approvedHost){renderInquiry(c);return}
  $('#checkoutTitle').textContent='Checkout';liveOrder=null;liveItems=[c];checkoutItems=liveItems;liveRequest=crypto.randomUUID();shippingDraft=null;liveStep='account';liveMethod='';availableMethods=[];renderLiveCheckout();if(!$('#checkout').open)$('#checkout').showModal();
 };
-$('#checkout').addEventListener('close',()=>{stopInquiryMedia();stopInquiryMedia=()=>{};shippingDraft=null;liveOrder=null;liveItems=[];liveRequest='';availableMethods=[];checkoutItems=[];$('#checkoutContent').replaceChildren()});
+$('#checkout').addEventListener('close',()=>{stopInquiryMedia();stopInquiryMedia=()=>{};$('#checkout').classList.remove('glass-inquiry');$('#checkoutReviews').hidden=true;$('#checkoutReviews').replaceChildren();shippingDraft=null;liveOrder=null;liveItems=[];liveRequest='';availableMethods=[];checkoutItems=[];$('#checkoutContent').replaceChildren()});
 
 const liveLayout=(html)=>{checkoutItems=liveItems;$('#checkoutContent').innerHTML='<div class="co-layout"><section class="co-main-panel">'+html+'<p id="liveMessage" role="status"></p><div class="checkout-support"><small>Order support</small>'+contactLink()+'</div></section>'+checkoutSummary()+'</div>';bindSummary();document.querySelectorAll('[data-summary]').forEach(c=>drawWatch(c,checkoutItems[Number(c.dataset.summary)]));$('#checkout').scrollTop=0};
 function field(label,name,max,autocomplete,required=true,value=''){return '<label>'+label+'<input name="'+name+'" maxlength="'+max+'" autocomplete="'+autocomplete+'" '+(required?'required':'')+' value="'+esc(value)+'"></label>'}

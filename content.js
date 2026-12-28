@@ -21,11 +21,11 @@ const clips=[
 // Seller supplied these testimonials and confirmed publication permission.
 // One screenshot explicitly identifies another seller and is excluded.
 const testimonials=[
- {name:'J*** M.',initials:'JM',quote:'Bro this watch is actually crazy in person 😭 pictures don\'t even do it justice'},
- {name:'L*** T.',initials:'LT',quote:'seen this on the page, so i copped the same one shi is fire icl'},
- {name:'N*** D.',initials:'ND',quote:'First time ordering from here and I\'m impressed. The watch looks insane'},
- {name:'M*** J.',initials:'MJ',quote:'GRA Certified Moissanite fr this shines so much',note:'Feedback on a reported moissanite watch. The current builder does not offer moissanite or claim certification.'},
- {name:'A*** P.',initials:'AP',quote:'Lowkey one of my favourite purchases this year. Looks even better than I expected'}
+ {name:'J*** M.',initials:'JM',photo:'assets/proof/review-jm.webp',quote:'Bro this watch is actually crazy in person 😭 pictures don\'t even do it justice'},
+ {name:'L*** T.',initials:'LT',photo:'assets/proof/review-lt.webp',quote:'seen this on the page, so i copped the same one shi is fire icl'},
+ {name:'N*** D.',initials:'ND',photo:'assets/proof/review-nd.webp',quote:'First time ordering from here and I\'m impressed. The watch looks insane'},
+ {name:'M*** J.',initials:'MJ',photo:'assets/proof/review-mj.webp',quote:'GRA Certified Moissanite fr this shines so much',note:'Feedback on a reported moissanite watch. The current builder does not offer moissanite or claim certification.'},
+ {name:'A*** P.',initials:'AP',photo:'assets/proof/review-ap.webp',quote:'Lowkey one of my favourite purchases this year. Looks even better than I expected'}
 ];
 const FAQ_GROUPS=[
  ['Choosing your watch',[
@@ -95,7 +95,7 @@ document.addEventListener('click',e=>{
  const clip=e.target.closest('[data-clip]');if(clip){showClip(clip.dataset.clip);return}
  const category=e.target.closest('[data-faq-category]');if(category){const target=document.getElementById('faq-'+category.dataset.faqCategory);target?.scrollIntoView({behavior:reducedMotion.matches?'auto':'smooth',block:'start'});target?.querySelector('summary')?.focus({preventScroll:true})}
 });
-const reviewCard=t=>'<article class="von-review"><div class="review-person"><span class="review-avatar">'+t.initials+'</span><div><strong>'+t.name+'</strong><small>Customer feedback</small></div><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span></div><blockquote>“'+t.quote+'”</blockquote>'+(t.note?'<small class="review-context">'+t.note+'</small>':'')+'</article>';
+const reviewCard=t=>'<article class="von-review"><div class="review-person"><img class="review-avatar review-photo" src="'+t.photo+'" alt="Watch photo supplied with this review" loading="lazy" decoding="async"><div><strong>'+t.name+'</strong><small>Customer feedback</small></div><span class="review-stars" aria-label="5 out of 5 stars">★★★★★</span></div><blockquote>“'+t.quote+'”</blockquote>'+(t.note?'<small class="review-context">'+t.note+'</small>':'')+'</article>';
 infoPages.proof.body=()=>'<section class="proof-feature proof-reviews"><h3>Customer reviews</h3><p>Seller-supplied feedback; names masked. Purchase verification has not been independently checked.</p><div class="von-testimonials">'+testimonials.map(reviewCard).join('')+'</div></section><section class="proof-feature"><h3>Watch footage <span class="clip-count">'+clips.length+' clips</span></h3><p>Real-life appearance examples — not exact previews of your build.</p><div class="proof-video-grid">'+clips.map(c=>'<button class="proof-video-card" data-clip="'+c.id+'" aria-label="Play '+c.title+'"><img src="assets/proof/'+c.id+'.webp" loading="lazy" decoding="async" alt=""><span class="video-play" aria-hidden="true">▶</span><span class="video-title">'+c.title+'</span></button>').join('')+'</div></section><section class="proof-feature"><h3>Inspect your configuration</h3><div class="proof-grid selected-proof"><figure><img src="'+watchURL(get(bases,state.base))+'" alt="Selected original watch"><figcaption>Original base photo</figcaption></figure>'+(state.bezel!=='resin'?'<figure><img src="'+bezelURL(get(bezels,state.bezel),state.metal)+'" alt="Replacement bezel"><figcaption>Bezel photo</figcaption></figure>':'')+'</div><button class="secondary wide-button" data-view="custom">Inspect full-size photos</button></section><div class="proof-verified"><h3>Have a question about a watch?</h3>'+contactLink()+'<a class="profile-link" href="'+sellerProfile+'" target="_blank" rel="noopener noreferrer">Depop · @von_sells_swag</a></div>';
 infoPages.faq.title='FAQ';
 infoPages.faq.body=()=>'<p class="faq-intro">From picking a bezel to opening your package.</p><div class="faq-nav" aria-label="FAQ categories">'+FAQ_GROUPS.map(([title],i)=>'<button data-faq-category="'+i+'">'+title+'</button>').join('')+'</div>'+FAQ_GROUPS.map(([title,qa],i)=>'<section class="faq-group" id="faq-'+i+'"><h3>'+title+'</h3>'+qa.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</section>').join('')+'<div class="faq-contact"><h3>Still have questions?</h3>'+contactLink()+'</div>';
