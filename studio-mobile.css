@@ -252,3 +252,67 @@
  body[data-studio-step="0"] .option .product-photo{width:43px;max-width:43px;height:45px}
  body[data-studio-step="0"] .option strong{font-size:10.5px}
 }
+
+/* V16 — contact-only public preview and lightweight shipping ticker. */
+:root { --shipping-banner-height:27px; }
+.site-header{position:relative;z-index:20}
+.shipping-banner{height:var(--shipping-banner-height);display:flex;align-items:center;overflow:hidden;background:#e8e8eb;color:#242428;border-bottom:1px solid #bdbdc4}
+.shipping-marquee{display:flex;flex:0 0 auto;width:max-content;align-items:center;animation:shipping-ticker 24s linear infinite;will-change:transform}
+.shipping-marquee span{font-size:10px;font-weight:750;letter-spacing:1.6px;white-space:nowrap;display:flex;align-items:center;gap:24px;padding-right:24px}
+.shipping-marquee i{font-size:11px;font-style:normal;opacity:.55}
+@keyframes shipping-ticker{to{transform:translateX(-50%)}}
+[data-theme=light] .shipping-banner{background:#252528;color:#f1f1f3;border-color:#38383d}
+body.is-contact-preview .payment-plans{display:none}
+body.is-contact-preview .checkout-dialog{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;background:var(--studio-surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;overflow:auto}
+body.is-contact-preview .checkout-dialog .co-head{position:sticky;top:0;background:var(--studio-surface);color:var(--ink);border-bottom:1px solid var(--line);padding:14px 18px;min-height:60px;z-index:2}
+body.is-contact-preview .checkout-dialog .co-brand{gap:12px}
+body.is-contact-preview .checkout-dialog .co-brand .brand-word{display:none}
+body.is-contact-preview .checkout-dialog .co-brand h2{font-size:20px;font-weight:750;margin:0;color:var(--ink)}
+body.is-contact-preview .checkout-dialog .co-head-right small{display:none}
+body.is-contact-preview .checkout-dialog .co-head .close{color:var(--ink);background:var(--card);border-color:var(--line)}
+.contact-checkout{padding:18px;display:grid;gap:10px}
+.contact-watch{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:14px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:5px}
+.contact-watch canvas{width:100%;height:122px;object-fit:contain;display:block}
+.contact-watch>div{display:grid;gap:5px}
+.contact-checkout h3{font-size:20px;color:var(--ink);line-height:1.2;margin:0;font-weight:720;letter-spacing:-.3px}
+.contact-watch h3{font-size:16px}
+.contact-checkout p{font-size:13px;line-height:1.5;color:var(--muted);margin:0}
+.contact-watch strong{font-size:27px;color:var(--ink);line-height:1.2}
+.contact-shipping{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}
+.contact-shipping img{height:15px;width:15px;filter:grayscale(1)}
+.contact-channels{display:grid;gap:8px;margin:4px 0}
+.contact-channel{display:grid;grid-template-columns:40px minmax(0,1fr) 20px;align-items:center;gap:12px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);padding:12px;border-radius:12px;min-height:66px;transition:transform .2s ease,background .2s ease,border-color .2s ease}
+.contact-channel:hover,.contact-channel:focus-visible{background:var(--studio-fill);border-color:var(--studio-selection);transform:translateY(-1px)}
+.contact-channel:active{transform:scale(.985)}
+.channel-mark{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:750;letter-spacing:.5px}
+.contact-channel b,.contact-channel small{display:block}
+.contact-channel b{font-size:15px;line-height:1.3}
+.contact-channel small{font-size:12px;color:var(--muted);margin-top:2px}
+.contact-arrow{font-size:18px;color:var(--muted)}
+.contact-copy{min-height:46px;width:100%;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:12px;font-size:13px;font-weight:600}
+.contact-checkout .contact-footnote{text-align:center;font-size:11px;color:var(--muted);margin-top:1px}
+.contact-account{padding:14px 0}
+.von-contact+.von-contact{margin-top:8px}
+@media(max-width:760px){
+ .site-header{position:sticky;top:0;z-index:20}
+ .site-header .topbar{position:relative;top:auto}
+ .stage,.stage:has(.stage-pricing[open]){top:calc(var(--studio-header) + var(--shipping-banner-height))}
+ html{scroll-padding-top:calc(var(--studio-header) + var(--shipping-banner-height) + var(--stage-height) + 8px)}
+ body.is-contact-preview .checkout-dialog{width:calc(100vw - 20px);max-height:calc(100dvh - 20px);margin:auto}
+ body.is-contact-preview .checkout-dialog .co-head{padding:10px 14px;min-height:52px}
+ .contact-checkout{padding:14px;gap:9px}
+ .contact-account{padding:12px 0}
+ .contact-watch{grid-template-columns:84px minmax(0,1fr);padding:8px 10px;gap:12px}
+ .contact-watch canvas{height:103px}
+ .contact-channel{min-height:59px;padding:10px}
+}
+@media(max-width:760px) and (orientation:landscape) and (max-height:480px){
+ .site-header{position:relative}
+ .stage,.stage:has(.stage-pricing[open]){top:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .shipping-marquee{animation:none;will-change:auto}
+ .contact-channel{transition:none}
+}
+body.is-contact-preview .checkout-dialog .co-brand h2{padding-left:0;border-left:0}
+body.is-contact-preview .account-dialog{height:auto;max-height:calc(100dvh - 24px);width:min(460px,calc(100vw - 24px));margin:auto;border-radius:20px;border:1px solid var(--line)}

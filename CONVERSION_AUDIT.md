@@ -81,3 +81,8 @@ Date: December 27, 2026. This is a simulated customer journey and browser QA, no
 
 ## V15
 - Three dial choices per row in the mobile grid, with watch thumbnails above compact labels; the desktop grid, large preview and checkout behavior are unchanged.
+
+## V16 — public contact preview
+- Replaced the simulated sign-in, payment and tracking screens with direct contact inquiries. No accounts, addresses, payment photos, or orders are collected on GitHub Pages. The approved-origin production gate and backend code stay intact.
+- Added the free US shipping ticker with a reduced-motion fallback. Preserved three dial options per mobile row.
+- Review and bag now show one selected watch in a concise inquiry dialog, with its approximate preview, price and copyable build link. Instagram and WhatsApp are provided as contact channels; no payment or order placement occurs on this site.

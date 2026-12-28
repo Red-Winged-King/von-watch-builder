@@ -7,8 +7,8 @@ const methodNames={merchant_card:'Card / merchant checkout',merchant_cashapp:'Ca
 const carriers={usps:'USPS',ups:'UPS',fedex:'FedEx',dhl:'DHL'};
 const countyStates='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
 const realOrders=approvedHost;
-let client=null,verifiedUser=null,seller=false,shopSettings=null,initializing=null,accountTab='orders',liveOrder=null,shippingDraft=null,liveItems=[],liveRequest='',liveStep='account',liveMethod='',availableMethods=[],demoSubmitting=false;
-const orderListKey='von-demo-orders-v10';
+let client=null,verifiedUser=null,seller=false,shopSettings=null,initializing=null,accountTab='orders',liveOrder=null,shippingDraft=null,liveItems=[],liveRequest='',liveStep='account',liveMethod='',availableMethods=[];
+document.body.classList.toggle('is-contact-preview',!approvedHost);
 const safeLink=(url)=>{try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}};
 function trackingURL(o){const n=encodeURIComponent(o.tracking_code||'');if(!/^[A-Za-z0-9-]{5,50}$/.test(o.tracking_code||''))return null;
  return {usps:'https://tools.usps.com/go/TrackConfirmAction?tLabels='+n,ups:'https://www.ups.com/track?tracknum='+n,fedex:'https://www.fedex.com/fedextrack/?trknbr='+n,dhl:'https://www.dhl.com/us-en/home/tracking.html?tracking-id='+n}[o.carrier]||null;
@@ -47,11 +47,6 @@ async function getOrders(all=false){
  if(!all)q=q.eq('user_id',verifiedUser.id);
  const {data,error}=await q;if(error)throw error;return data||[];
 }
-function demoOrders(){const s=read(orderListKey,[]);return Array.isArray(s)?s.filter(o=>o?.id?.startsWith('demo-')&&Array.isArray(o.items)):[]}
-function demoFixtures(){
- const now=new Date().toISOString();
- return [{id:'demo-example-order',reference:'VON-DEMO-EXAMPLE',items:[{base:'95-white',bezel:'pave',metal:'rose',qty:1,unit_cents:14300}],total_cents:14300,status:'payment_review',customer_email:'demo@example.invalid',shipping:{name:'Demo customer',street:'123 Example Street',unit:'',city:'Sample City',state:'VA',zip:'00000',country:'US'},payment_method:'merchant_card',created_at:now,updated_at:now}];
-}
 function orderCard(o,admin=false,isDemo=false){
  const code=trackingURL(o),ship=o.shipping||{},canPay=o.status==='awaiting_payment',status=statusNames[o.status]||'Status unavailable';
  const address=admin?'<div class="seller-address"><b>Ship to</b><p>'+esc(ship.name)+'<br>'+esc(ship.street)+(ship.unit?'<br>'+esc(ship.unit):'')+'<br>'+esc(ship.city)+', '+esc(ship.state)+' '+esc(ship.zip)+' · '+esc(ship.country)+'</p><small>'+esc(o.customer_email)+'</small></div>':'';
@@ -71,10 +66,9 @@ async function openAccount(tab='orders'){
  await renderAccount(tab);
 }
 async function renderAccount(tab='orders'){
- accountTab=tab;const box=$('#accountContent');box.innerHTML='<p role="status" id="accountMessage">Loading orders…</p>';
- if(!approvedHost){const records=demoOrders();const admin=tab==='seller';const arr=admin?(records.length?records:demoFixtures()):tab==='tracking'?records.filter(o=>o.tracking_code):records;
-  box.innerHTML='<div class="account-notice"><b>Order dashboard preview</b><p>Real orders require Google sign-in on the production store. No customer addresses or real payments are collected here.</p><button class="co-google" disabled>G · Continue with Google (not activated)</button></div>'+accountHeader(tab,true)+(admin?'<h3>Seller inbox · sample data</h3><p>Use the example orders to test payment review, fulfillment and tracking.</p>':'')+'<div id="ordersList">'+(arr.length?arr.map(o=>orderCard(o,admin,true)).join(''):'<div class="order-empty"><h3>'+ (tab==='tracking'?'No demo packages yet':'No demo orders yet')+'</h3><p>Complete the checkout preview to see how a saved order works.</p><button class="secondary" data-close="accountDialog">Continue building</button></div>')+'</div><p id="accountMessage" role="status"></p>'+contactLink();
-  bindAccount(arr,admin,true);return;
+ accountTab=tab;$('#accountTitle').textContent=tab==='tracking'?'Track my package':tab==='seller'&&seller?'Seller dashboard':'My orders';const box=$('#accountContent');box.innerHTML='<p role="status" id="accountMessage">Loading orders…</p>';
+ if(!approvedHost){
+  box.innerHTML='<section class="contact-checkout contact-account"><h3>'+(tab==='tracking'?'Track your package':'Order updates')+'</h3><p>Already ordered? Message VON with your order reference for an update or tracking link.</p>'+contactChannels()+'<p class="contact-footnote">This preview does not store customer orders.</p></section>';return;
  }
  try{await ensureClient();if(accountTab!==tab||!$('#accountDialog').open)return;
   if(!verifiedUser){box.innerHTML='<div class="account-notice"><h3>Sign in to view your orders</h3><p>Use the same Google account you used at checkout.</p><button class="co-google" id="accountGoogle">G · Continue with Google</button><p id="accountMessage" role="status"></p></div>'+contactLink();$('#accountGoogle').onclick=()=>signIn('orders');return}
@@ -91,7 +85,6 @@ function bindAccount(arr,admin,isDemo){
  box.querySelectorAll('.order-card').forEach((e,i)=>e.querySelectorAll('[data-order-preview]').forEach((c,j)=>drawWatch(c,arr[i].items[j])));
  box.querySelectorAll('[data-resume]').forEach(b=>b.onclick=()=>{const o=arr.find(x=>x.id===b.dataset.resume);if(o){$('#accountDialog').close();liveOrder=o;liveItems=o.items;checkoutItems=o.items;liveStep='proof';renderLiveCheckout();$('#checkout').showModal()}});
  box.querySelectorAll('[data-proof]').forEach(b=>b.onclick=async()=>{const o=arr.find(x=>x.id===b.dataset.proof);if(!o)return;
-   if(isDemo){$('#proofViewer').querySelector('.proof-file-wrap').innerHTML='<div class="fake-receipt"><b>Example payment confirmation</b><strong>'+cents(o.total_cents/100)+'</strong><span>DEMONSTRATION · NO PAYMENT</span></div>';$('#proofViewer').showModal();return}
    try{const {data,error}=await client.storage.from('von-payment-proofs').createSignedUrl(o.proof_path,60);if(error||!data?.signedUrl)throw error||Error('No file');const img=document.createElement('img');img.src=data.signedUrl;img.alt='Private customer payment screenshot';$('#proofViewer').querySelector('.proof-file-wrap').replaceChildren(img);$('#proofViewer').showModal()}catch{setMsg('#accountMessage','Payment screenshot is unavailable.')}
  });
  box.querySelectorAll('[data-email]').forEach(b=>b.onclick=()=>{const o=arr.find(x=>x.id===b.dataset.email);if(!o||!seller)return;const link=trackingURL(o);const itemLines=o.items.map(c=>qty(c)+'× '+get(bases,c.base).name+' · '+get(bezels,c.bezel).name+' · '+metalName(c)+'\nWatch preview: '+buildURL(c)).join('\n\n');const orderPage=new URL(location.pathname,location.origin);orderPage.searchParams.set('after','orders');const body='Hello,\n\nYour VON order '+o.reference+' is now: '+(statusNames[o.status]||o.status)+'.\nOrder total: '+cents(o.total_cents/100)+' USD.\n'+(o.verified_amount_cents!=null?'Verified payment: '+cents(o.verified_amount_cents/100)+' USD.\n':'')+'\n'+itemLines+'\n\nMy orders: '+orderPage.href+'\n'+(link?'Tracking: '+o.tracking_code+'\n'+link+'\n':'')+'\nQuestions? Message @von_sellsz on Instagram.\nVON Atelier';
@@ -106,9 +99,8 @@ function bindAccount(arr,admin,isDemo){
     if(next==='payment_confirmed'&&(amount!==o.total_cents||provider.length<4)){setMsg('#accountMessage','Enter the exact amount and merchant transaction reference.');return}
     if(next==='shipped'&&(!carriers[carrier]||!/^[A-Za-z0-9-]{5,50}$/.test(track))){setMsg('#accountMessage','Enter a valid carrier and tracking code.');return}
     const button=form.querySelector('[type=submit]');button.disabled=true;
-    try{if(isDemo){let records=demoOrders();if(!records.some(x=>x.id===o.id))records.push(o);const values={status:next,updated_at:new Date().toISOString(),...(next==='shipped'?{carrier,tracking_code:track}:{}),...(next==='payment_confirmed'?{verified_amount_cents:amount,provider_reference:'DEMO-VERIFIED'}:{})};records=records.map(x=>x.id===o.id?{...x,...values}:x);write(orderListKey,records)}
-     else{if(!seller)throw Error('Seller access required');const {error}=await client.rpc('von_update_order',{p_order:o.id,p_status:next,p_carrier:next==='shipped'?carrier:null,p_tracking:next==='shipped'?track:null,p_verified:amount,p_provider_ref:next==='payment_confirmed'?provider:null});if(error)throw error}
-     await renderAccount('seller');setMsg('#accountMessage',isDemo?'Demo status updated.':'Order status updated.');toast(isDemo?'Demo order updated':'Order updated');
+    try{if(!seller)throw Error('Seller access required');const {error}=await client.rpc('von_update_order',{p_order:o.id,p_status:next,p_carrier:next==='shipped'?carrier:null,p_tracking:next==='shipped'?track:null,p_verified:amount,p_provider_ref:next==='payment_confirmed'?provider:null});if(error)throw error
+     await renderAccount('seller');setMsg('#accountMessage','Order status updated.');toast('Order updated');
     }catch{button.disabled=false;setMsg('#accountMessage','Could not save status. Verify the transition and transaction reference.')}
   };
  });
@@ -117,24 +109,26 @@ $('#proofViewer').addEventListener('close',()=>$('#proofViewer .proof-file-wrap'
 document.addEventListener('click',e=>{const b=e.target.closest('[data-account]');if(b){openAccount(b.dataset.account);return}});
 infoPages.track.body=()=>'<p>See your recent orders and available carrier tracking links.</p><button class="primary wide-button" data-account="tracking">Open package tracking</button>'+contactLink();
 
-// Keep the existing builder checkout preview on GitHub; real mode never uses a fictional sign-in.
-const originalCheckout=openCheckout,originalRender=renderCheckout;
-openCheckout=function(items,mode){if(!Array.isArray(items)||!items.length)return;items=[{...normalize(items[0]),qty:1}];if(!approvedHost){originalCheckout(items,mode);return}
- checkoutMode=mode;liveOrder=null;liveItems=[{...normalize(items[0]),qty:1}];checkoutItems=liveItems;liveRequest=crypto.randomUUID();shippingDraft=null;liveStep='account';liveMethod='';availableMethods=[];renderLiveCheckout();if(!$('#checkout').open)$('#checkout').showModal();
-};
-renderCheckout=function(){originalRender();const note=document.createElement('div');note.className='checkout-support';note.innerHTML='<small>Questions about your watch or order?</small>'+contactLink();$('.co-main-panel')?.append(note);
- if($('#demoIdentity'))$('#demoIdentity').textContent='Preview as sample customer';
- if($('#payAction'))$('#payAction').innerHTML='Preview payment and proof <span aria-hidden="true">→</span>';
-};
-function demoReceipt(){
- if(!demoIdentity||!shippingConfirmed||!accepted||checkoutDone||demoSubmitting||checkoutItems.length!==1||qty(checkoutItems[0])!==1)return;
- demoSubmitting=true;
- const ref='VON-DEMO-'+crypto.randomUUID().slice(0,8).toUpperCase(),order={id:'demo-'+crypto.randomUUID(),reference:ref,items:checkoutItems.map(c=>({...normalize(c),qty:qty(c),unit_cents:total(c)*100})),total_cents:cartTotal(checkoutItems)*100,status:'payment_review',customer_email:'demo@example.invalid',shipping:{name:'Demo customer',street:'123 Example Street',city:'Sample City',state:'VA',zip:'00000',country:'US'},payment_method:chosenMethod,created_at:new Date().toISOString(),updated_at:new Date().toISOString()};
- $('#checkoutContent').innerHTML='<div class="co-layout"><section class="co-main-panel"><h3>Payment proof preview</h3><p class="co-caption">Pay '+cents(order.total_cents/100)+' only through an approved merchant payment link when the store launches.</p><div class="fake-receipt"><b>Sample payment screenshot</b><strong>'+cents(order.total_cents/100)+'</strong><span>DEMO · NOT A REAL PAYMENT</span></div><p>In live checkout, you will upload a redacted screenshot. The seller reviews the payment against their merchant account before approving it.</p><button class="co-main ready" id="sampleProof">Submit example screenshot</button>'+contactLink()+'</section>'+checkoutSummary()+'</div>';bindSummary();document.querySelectorAll('[data-summary]').forEach(c=>drawWatch(c,checkoutItems[Number(c.dataset.summary)]));
- $('#sampleProof').onclick=()=>{if(checkoutDone)return;checkoutDone=true;demoSubmitting=false;const saved=demoOrders();saved.unshift(order);write(orderListKey,saved.slice(0,25));if(checkoutMode==='bag')consumeBagUnit(order.items[0]);$('#checkoutContent').innerHTML='<section class="co-main-panel order-success"><span class="confirmation-check">✓</span><h3>Example proof submitted</h3><p>'+esc(ref)+'</p><p>Your example order is awaiting payment review. No payment or email was sent.</p><button class="co-main" id="viewMyOrders">View recent orders</button>'+(cart.length?'<button class="secondary" id="nextBagOrder">Checkout another watch</button>':'')+contactLink()+'</section>';$('#viewMyOrders').onclick=()=>{$('#checkout').close();openAccount('orders')};if($('#nextBagOrder'))$('#nextBagOrder').onclick=()=>{$('#checkout').close();showCart()}};
+// Public preview: private messages only. No payment, account or address collection.
+function contactChannels(){
+ const arrow='<span aria-hidden="true" class="contact-arrow">↗</span>';
+ return '<div class="contact-channels"><a class="contact-channel" href="'+SUPPORT_IG+'" target="_blank" rel="noopener noreferrer"><span class="channel-mark" aria-hidden="true">IG</span><span><b>Instagram</b><small>@von_sellsz</small></span>'+arrow+'</a><a class="contact-channel" href="'+SUPPORT_WA+'" target="_blank" rel="noopener noreferrer"><span class="channel-mark" aria-hidden="true">WA</span><span><b>WhatsApp</b><small>+1 (803) 862-6415</small></span>'+arrow+'</a></div>';
 }
-simulatePayment=demoReceipt;
-$('#checkout').addEventListener('close',()=>{demoSubmitting=false;shippingDraft=null;liveOrder=null;liveItems=[];liveRequest='';availableMethods=[];if(approvedHost)$('#checkoutContent').replaceChildren()});
+function renderInquiry(c){
+ $('#checkoutTitle').textContent='Contact VON';
+ $('#checkoutContent').innerHTML='<section class="contact-checkout"><div class="contact-watch"><canvas id="contactWatch" width="210" height="250" role="img" aria-label="Approximate watch preview"></canvas><div><h3>'+esc(get(bases,c.base).name)+'</h3><p>'+esc(get(bezels,c.bezel).name)+' · '+esc(metalName(c))+'</p><strong>'+cents(total(c))+'</strong><small class="contact-shipping"><img src="assets/icons/shipping.svg" alt="">Free US shipping</small></div></div><h3>Message us to order</h3><p>Copy your build and send it to VON.</p>'+contactChannels()+'<button class="secondary contact-copy" id="copyInquiryBuild" type="button">Copy build details</button><p class="contact-footnote">No payments or orders are taken on this preview.</p></section>';
+ drawWatch($('#contactWatch'),c);
+ $('#copyInquiryBuild').onclick=()=>copyText('VON watch inquiry\n'+desc(c)+'\nFree US shipping\nBuild preview: '+buildURL(c));
+ if(!$('#checkout').open)$('#checkout').showModal();
+ $('#checkout').scrollTop=0;
+}
+openCheckout=function(items,mode){
+ if(!Array.isArray(items)||!items.length)return;
+ const c={...normalize(items[0]),qty:1};checkoutMode=mode;checkoutItems=[c];checkoutDone=false;summaryExpanded=false;
+ if(!approvedHost){renderInquiry(c);return}
+ $('#checkoutTitle').textContent='Checkout';liveOrder=null;liveItems=[c];checkoutItems=liveItems;liveRequest=crypto.randomUUID();shippingDraft=null;liveStep='account';liveMethod='';availableMethods=[];renderLiveCheckout();if(!$('#checkout').open)$('#checkout').showModal();
+};
+$('#checkout').addEventListener('close',()=>{shippingDraft=null;liveOrder=null;liveItems=[];liveRequest='';availableMethods=[];checkoutItems=[];$('#checkoutContent').replaceChildren()});
 
 const liveLayout=(html)=>{checkoutItems=liveItems;$('#checkoutContent').innerHTML='<div class="co-layout"><section class="co-main-panel">'+html+'<p id="liveMessage" role="status"></p><div class="checkout-support"><small>Order support</small>'+contactLink()+'</div></section>'+checkoutSummary()+'</div>';bindSummary();document.querySelectorAll('[data-summary]').forEach(c=>drawWatch(c,checkoutItems[Number(c.dataset.summary)]));$('#checkout').scrollTop=0};
 function field(label,name,max,autocomplete,required=true,value=''){return '<label>'+label+'<input name="'+name+'" maxlength="'+max+'" autocomplete="'+autocomplete+'" '+(required?'required':'')+' value="'+esc(value)+'"></label>'}
@@ -183,5 +177,5 @@ if(approvedHost){
  if(after==='checkout'){let saved;try{saved=JSON.parse(sessionStorage.getItem('von-oauth-build')||'null');sessionStorage.removeItem('von-oauth-build')}catch{};if(saved?.items?.length)openCheckout(saved.items,saved.mode||'single');}
  else if(after==='orders')openAccount('orders');
  // Keep the transactional UI disabled until the seller explicitly opens checkout.
- ensureClient().then(()=>{if(shopSettings?.checkout_enabled){$('.prototype-note').textContent='Custom watch builder';$('.co-head-right small').textContent='Secure order';$('.notice').textContent='VON Atelier · Independent custom watch builder · Not affiliated with CASIO'}}).catch(()=>{});
+ ensureClient().then(()=>{if(shopSettings?.checkout_enabled){$('.prototype-note').textContent='Custom watch builder';$('.co-head-right small').hidden=false;$('#checkoutNow').textContent='Checkout now ↗';$('.notice').textContent='VON Atelier · Independent custom watch builder · Not affiliated with CASIO'}}).catch(()=>{});
 }

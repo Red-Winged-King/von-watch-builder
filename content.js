@@ -1,6 +1,7 @@
 'use strict';
 const SUPPORT_IG='https://www.instagram.com/von_sellsz/';
-const contactLink=()=>'<a class="von-contact" href="'+SUPPORT_IG+'" target="_blank" rel="noopener noreferrer">Message @von_sellsz on Instagram</a>';
+const SUPPORT_WA='https://wa.me/18038626415';
+const contactLink=()=>'<a class="von-contact" href="'+SUPPORT_IG+'" target="_blank" rel="noopener noreferrer">Message @von_sellsz on Instagram</a><a class="von-contact" href="'+SUPPORT_WA+'" target="_blank" rel="noopener noreferrer">Message on WhatsApp</a>';
 const clips=[
  {id:'clip-13',title:'Gold setting · white dial'},
  {id:'clip-14',title:'Gold radial bezel'},
@@ -22,7 +23,7 @@ const testimonials=[
 const FAQ_GROUPS=[
  ['Choosing your watch',[
  ['What am I buying?','A custom configuration of a GA-2100-style G-SHOCK base with either its original resin bezel or an optional replacement iced bezel. VON Atelier is independent from CASIO. The preview is a concept; final product availability is confirmed before payment.'],
- ['How do I build a watch?','Choose your base, select an original or iced bezel, pick silver, yellow gold or rose gold where applicable, then review the build. Add it to your bag or choose Checkout now.'],
+ ['How do I build a watch?','Choose your base, select an original or iced bezel, pick silver, yellow gold or rose gold where applicable, then review the build. Save it to your bag or choose Contact VON.'],
  ['What’s the difference between a colour watch and a preset?','A colour watch has a standard colour dial and strap; a preset has a pre-designed dial. The current builder offers 12 supplied preset designs. Available choices are shown in the Base tab.'],
  ['Can I put a preset dial on a different base?','Not in the current builder. Choose from the listed base and dial combinations. Message us if you want to ask about a different combination.'],
  ['What comes free with my watch?','The planned package includes one metal box, cardboard cover, CASIO G-SHOCK bag, G-SHOCK card (not a warranty), manual and thank-you card per watch. Check your review page for the full package.'],
@@ -37,25 +38,25 @@ const FAQ_GROUPS=[
  ['Which stone should I choose?','The current builder does not offer a separate stone material selector. Choose the design and metal finish based on the photos and clips.'],
  ['Does the bezel style change the price?','Yes. Original resin is included. Bussdown and Thorn add $69; Spike, AK, Heart and Cross add $79. Silver, yellow gold and rose gold add $0.'],
  ['Why does CH look silver when I select gold?','The Cross bezel reference photo has silvery-looking stone fields and colored metal accents. Lighting and the selected finish can affect the appearance; inspect the supplied photo rather than relying on the composite alone.'],
- ['Can I see the price in euros or Canadian dollars?','The first checkout is USD and United States only. There is no currency-conversion or international checkout option yet.']
+ ['Can I see the price in euros or Canadian dollars?','Prices are listed in US dollars. US shipping only.']
  ]],
- ['Cart and secure checkout',[
+ ['Bag and ordering',[
  ['Can I change a watch in my cart?','Yes. Open the bag and choose Edit for the watch, adjust its options and save the updated build. A submitted order must be changed through support.'],
- ['How do I order two different watches?','Add each build to your bag. Select Checkout 1 beside a watch, complete its order and exact payment, then repeat for the next watch. Each watch has its own order reference and payment proof.'],
+ ['How do I order two different watches?','Add each build to your bag. Select Contact beside a saved watch to share that build with VON. Repeat for each watch you want to discuss.'],
  ['Can I share my design before paying?','Yes. On Review, use Copy shareable build link. It contains build selections only, not account or address information.'],
- ['Where do I use a discount code?','No code is needed. The permanent 25% base-price reduction, complimentary accessories and proposed free shipping are already reflected in the build total.'],
- ['Who handles my payment?','Payment is made through an approved commercial payment provider, not by entering card details on this site. Available methods will appear once configured. The GitHub prototype does not take payments.'],
- ['How do I know my order went through?','After Google sign-in and order submission, a real order would appear in My orders with an order ID. Uploading a screenshot requests manual review; it does not prove payment. Confirmation follows seller verification.']
+ ['Where do I use a discount code?','No code is needed. The 25% base-price reduction, complimentary accessories and free US shipping are already reflected in the build total.'],
+ ['Who handles my payment?','This preview does not take payments. Contact VON on Instagram or WhatsApp for ordering information.'],
+ ['How do I know my order went through?','Contact VON directly for confirmation. This preview does not create or store orders.']
  ]],
  ['Shipping and tracking',[
  ['When will my watch ship?','Dispatch timing is not promised until inventory and the delivery policy are confirmed. Shipping begins after the seller verifies the full payment.'],
- ['How do I track my package?','Sign in with the Google account used for checkout, then open My orders or Track my package. When the seller enters a carrier and tracking code, a tracking link will appear beside the order.'],
+ ['How do I track my package?','Message VON on Instagram or WhatsApp with your order reference to request your carrier tracking link.'],
  ['Will I see the finished watch before it ships?','A finished-watch photo is not automatically guaranteed. Ask the seller on Instagram before your order is dispatched if you want a photo.'],
- ['What does shipping cost and how long does it take?','The prototype displays proposed free US shipping. The actual carrier, final shipping total and delivery estimate must be confirmed before live checkout opens.'],
- ['Do you ship to Europe?','No. The first planned delivery region is the United States only.'],
+ ['What does shipping cost and how long does it take?','US shipping is free. Ask VON for the carrier and expected delivery time.'],
+ ['Do you ship to Europe?','No. Shipping is available within the United States only.'],
  ['Will I owe import duties?','No international checkout is currently offered. Any applicable charges will need confirmation before ordering.'],
  ['Is my parcel insured? Do I need to sign?','Insurance and signature confirmation depend on the chosen shipping service. These have not been finalized; ask the seller before paying.'],
- ['What if my order hasn’t shipped?','Check My orders for its latest status and message @von_sellsz with your order reference if you have questions.'],
+ ['What if my order hasn’t shipped?','Message VON on Instagram or WhatsApp with your order reference for an update.'],
  ['What if the parcel is missing?','Check the carrier tracking link and delivery details. Contact VON with the order reference; do not post your address publicly.']
  ]],
  ['Changes, returns and support',[
@@ -65,7 +66,7 @@ const FAQ_GROUPS=[
  ['What if my watch arrives damaged?','Take photos of the damage and packaging and contact VON promptly with your order reference. The seller will review the issue and applicable policy.'],
  ['What if I receive the wrong watch or find a defect?','Compare the item with your saved order configuration and message the seller with photographs and your order reference.'],
  ['Does the original warranty still apply?','Custom modifications may affect the manufacturer warranty. The included G-SHOCK card does not itself provide a warranty; confirm coverage before buying.'],
- ['How can I reach someone about my order?','Message @von_sellsz on Instagram with your order reference. Do not send passwords, payment-card details or your full shipping address via public comments.']
+ ['How can I reach someone about my order?','Message @von_sellsz on Instagram or +1 (803) 862-6415 on WhatsApp with your order reference. Do not send passwords, payment-card details or your full shipping address via public comments.']
  ]]
 ];
 function showClip(id){
@@ -86,4 +87,4 @@ infoPages.proof.body=()=>'<section class="proof-feature"><h3>Watch the details i
 infoPages.faq.title='FAQ';
 infoPages.faq.body=()=>'<p class="faq-intro">From picking a bezel to opening your package.</p><div class="faq-nav" aria-label="FAQ categories">'+FAQ_GROUPS.map(([title],i)=>'<button data-faq-category="'+i+'">'+title+'</button>').join('')+'</div>'+FAQ_GROUPS.map(([title,qa],i)=>'<section class="faq-group" id="faq-'+i+'"><h3>'+title+'</h3>'+qa.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</section>').join('')+'<div class="faq-contact"><h3>Still have questions?</h3>'+contactLink()+'</div>';
 infoPages.social.body=()=>'<h3>VON Atelier</h3><p>Independent custom-watch concept. Not affiliated with CASIO.</p>'+contactLink()+'<a class="profile-link" href="'+sellerProfile+'" target="_blank" rel="noopener noreferrer">Depop · @von_sells_swag</a><p>For order support, include your order reference in your direct message.</p>';
-infoPages.delivery.body=()=>'<div class="delivery-info"><h3>United States delivery</h3><p>Free US shipping is proposed. Final dispatch timing, carrier and delivery terms must be confirmed before real orders begin.</p><h3>Order updates</h3><p>Sign in to My orders to see the current status. Once the seller adds a tracking code, the carrier link becomes available.</p><h3>Changes, returns &amp; warranty</h3><p>Return and cancellation policies are not finalized. The included G-SHOCK card is not a warranty.</p>'+contactLink()+'<button class="secondary wide-button" data-info="terms">Read sample terms</button></div>';
+infoPages.delivery.body=()=>'<div class="delivery-info"><h3>United States delivery</h3><p>Free US shipping. Message VON to confirm dispatch timing and the carrier.</p><h3>Order updates</h3><p>Message VON with your order reference to get a tracking link or order update.</p><h3>Changes, returns &amp; warranty</h3><p>Return and cancellation policies are not finalized. The included G-SHOCK card is not a warranty.</p>'+contactLink()+'<button class="secondary wide-button" data-info="terms">Read sample terms</button></div>';

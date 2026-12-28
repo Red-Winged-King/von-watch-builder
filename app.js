@@ -47,7 +47,7 @@ const sellerProfile='https://www.depop.com/von_sells_swag/';
 const fullPaymentPolicy='Full payment is required before fulfillment. If you pay less than the final order total, your partial payment will be refunded to the original payer and the order will not be fulfilled.';
 const paymentPolicy=amount=>'<div class="payment-policy"><div><b>Pay exactly '+cents(amount)+'</b><p>Underpayments will be refunded; no watch will be shipped.</p></div></div>';
 const paymentBadges=()=>'<div class="payment-badges" aria-label="Planned payment methods">'+paymentMethods.map(m=>'<span class="payment-badge"><span class="payment-mark '+m.badge+'">'+m.mark+'</span>'+m.name+'</span>').join('')+'</div>';
-const shippingOffer=()=>'<div class="shipping-offer">'+icon('shipping')+'<div><b>Free shipping</b><small>Proposed delivery offer</small></div><strong>$0.00</strong></div>';
+const shippingOffer=()=>'<div class="shipping-offer">'+icon('shipping')+'<div><b>Free shipping</b><small>United States</small></div><strong>$0</strong></div>';
 const get=(list,id)=>list.find(x=>x.id===id)||list[0];
 const normalize=c=>Object.fromEntries(Object.entries(defaults).map(([key,val])=>[key,( {base:bases,bezel:bezels,metal:metals}[key].some(x=>x.id===c?.[key])?c[key]:val)]));
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
@@ -241,7 +241,7 @@ function renderPanel(){
    '<div class="review-card">'+rows.map(([title,val,price,i,thumb])=>'<div class="review-row">'+thumb+'<div><small>'+title+'</small><b>'+val+'</b></div><span>'+price+'</span><button data-edit="'+i+'">Edit</button></div>').join('')+'<div class="review-discount"><span>25% base savings (included)</span><strong>'+cents(baseSavings(b))+'</strong></div><div class="review-total"><span>Watch total</span><span>'+cents(total(state))+'</span></div></div>'+
    '<details class="included-details" open><summary><span>Included with your watch</span><b>6 items · Free</b></summary><div class="package-card"><ul class="package-list">'+includedItems.map(item=>'<li><span class="package-icon">'+icon(item.icon)+'</span><span class="package-name">'+item.name+(item.note?'<small>'+item.note+'</small>':'')+'</span><span class="package-qty">1×</span>'+struckValue(item.value)+'</li>').join('')+'</ul>'+
    '<div class="extras-summary"><span>Estimated value '+struckValue(extrasValue)+'</span><div><b>Your extras total</b><strong>$0.00</strong></div><small>All six are complimentary with your watch.</small></div></div></details>'+
-   '<div class="review-bottom">'+shippingOffer()+'<div class="order-total"><span>Order total <small>USD · including extras and shipping</small></span><strong>'+cents(total(state))+'</strong></div><div class="payment-plans"><h3>Planned payment methods</h3>'+paymentBadges()+paymentPolicy(total(state))+'</div></div>'+
+   '<div class="review-bottom">'+shippingOffer()+'<div class="order-total"><span>Order total <small>Including extras and shipping</small></span><strong>'+cents(total(state))+'</strong></div><div class="payment-plans"><h3>Planned payment methods</h3>'+paymentBadges()+paymentPolicy(total(state))+'</div></div>'+
    '<section class="review-questions"><h3>Before you order</h3><details><summary>What will the finished watch look like?</summary><p>Preview is approximate. Stones, metal tone, and dial color can look slightly different on the finished watch. <button data-info="proof" class="inline-link">See source photos</button>.</p></details><details><summary>When will it ship? Can I return it?</summary><p>Delivery estimates, return eligibility, and any warranty on the modified watch must be confirmed before a real purchase. <button data-info="delivery" class="inline-link">Shipping &amp; returns</button>.</p></details><details><summary>Who am I buying from?</summary><p>VON Atelier is an independent custom-watch concept, not affiliated with CASIO. <button data-info="social" class="inline-link">Seller information</button>.</p></details></section><button class="secondary share" id="share">Copy shareable build link</button><p class="disclaimer">Accessory amounts are estimated values, not previous selling prices. Product preview composed from separate photographs. Pricing and availability are provisional. G-SHOCK and CASIO are their respective owners’ trademarks.</p>';
  }
  if(step===2)syncIncludedDetails();
@@ -284,13 +284,13 @@ async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Cop
 const desc=c=>buildName(c)+' · '+get(bezels,c.bezel).name+' — '+money(total(c));
 function showCart(focusSelector){
  const items=$('#cartItems');
- items.innerHTML=cart.length?cart.map((c,i)=>'<div class="cart-item">'+canvas('cart-'+i,150,190)+'<div><div class="cart-line"><h3>'+buildName(c)+'</h3><b>'+money(total(c)*qty(c))+'</b></div><p>'+get(bezels,c.bezel).name+' · '+money(total(c))+' each</p><div class="qty-controls"><button data-qty="'+i+'" data-delta="-1" aria-label="Decrease quantity for '+buildName(c)+'" '+(qty(c)<=1?'disabled':'')+'>−</button><span>'+qty(c)+'</span><button data-qty="'+i+'" data-delta="1" aria-label="Increase quantity for '+buildName(c)+'" '+(qty(c)>=99?'disabled':'')+'>+</button></div><div class="cart-row-actions"><button data-cart-edit="'+i+'">Edit</button><button data-remove="'+i+'">Remove</button><button class="cart-one" data-cart-one="'+i+'">Checkout 1 · '+cents(total(c))+'</button></div></div></div>').join(''):'<div class="empty">Your bag is empty. Build a watch to get started.</div>';
+ items.innerHTML=cart.length?cart.map((c,i)=>'<div class="cart-item">'+canvas('cart-'+i,150,190)+'<div><div class="cart-line"><h3>'+buildName(c)+'</h3><b>'+money(total(c)*qty(c))+'</b></div><p>'+get(bezels,c.bezel).name+' · '+money(total(c))+' each</p><div class="qty-controls"><button data-qty="'+i+'" data-delta="-1" aria-label="Decrease quantity for '+buildName(c)+'" '+(qty(c)<=1?'disabled':'')+'>−</button><span>'+qty(c)+'</span><button data-qty="'+i+'" data-delta="1" aria-label="Increase quantity for '+buildName(c)+'" '+(qty(c)>=99?'disabled':'')+'>+</button></div><div class="cart-row-actions"><button data-cart-edit="'+i+'">Edit</button><button data-remove="'+i+'">Remove</button><button class="cart-one" data-cart-one="'+i+'">Contact · '+cents(total(c))+'</button></div></div></div>').join(''):'<div class="empty">Your bag is empty. Build a watch to get started.</div>';
  items.querySelectorAll('canvas').forEach((c,i)=>drawWatch(c,cart[i]));
- $('#subtotal').textContent=cents(cartTotal(cart));$('#cartSavings').hidden=!cart.length;$('#cartSavings strong').textContent=cents(totalSavings(cart));$('#cartCheckout').textContent=cart.length?'Checkout next watch · '+cents(total(cart[0])):'Checkout next watch';$('#cartShipping').hidden=!cart.length;$('#cartExtras').hidden=!cart.length;
+ $('#subtotal').textContent=cents(cartTotal(cart));$('#cartSavings').hidden=!cart.length;$('#cartSavings strong').textContent=cents(totalSavings(cart));$('#cartCheckout').textContent=cart.length?'Contact VON · '+cents(total(cart[0])):'Contact VON';$('#cartShipping').hidden=!cart.length;$('#cartExtras').hidden=!cart.length;
  $('#copyOrder').disabled=!cart.length;$('#cartCheckout').disabled=!cart.length;$('#bagCount').textContent=cartCount();if(!$('#cart').open)$('#cart').showModal();if(focusSelector){const button=items.querySelector(focusSelector);if(button&&!button.disabled)button.focus({preventScroll:true});else $('#cartClose').focus({preventScroll:true})}
 }
 function saveCart(){write('von-cart-v5',cart);$('#bagCount').textContent=cartCount();$('#bag').setAttribute('aria-label','Open shopping bag, '+cartCount()+' '+(cartCount()===1?'item':'items'))}
-window.addEventListener('storage',e=>{if(e.key!=='von-cart-v5')return;const saved=read('von-cart-v5',[]);cart=Array.isArray(saved)?saved.map(c=>({...normalize(c),qty:Math.max(1,Math.min(99,Math.trunc(Number(c?.qty)||1)))})):[];if(editIndex>=0){editIndex=-1;toast('Bag changed in another tab; your current build is unchanged.')}render();if($('#cart').open)showCart();if($('#checkout').open&&checkoutMode==='bag'&&!checkoutDone){$('#checkout').close();showCart();toast('Bag updated. Please review before checkout.')}})
+window.addEventListener('storage',e=>{if(e.key!=='von-cart-v5')return;const saved=read('von-cart-v5',[]);cart=Array.isArray(saved)?saved.map(c=>({...normalize(c),qty:Math.max(1,Math.min(99,Math.trunc(Number(c?.qty)||1)))})):[];if(editIndex>=0){editIndex=-1;toast('Bag changed in another tab; your current build is unchanged.')}render();if($('#cart').open)showCart();if($('#checkout').open&&checkoutMode==='bag'&&!checkoutDone){$('#checkout').close();showCart();toast('Bag updated. Please review your latest build.')}})
 function storeBuild(){
  let conf={...state,qty:1};
  if(editIndex>=0&&cart[editIndex]){conf.qty=cart[editIndex].qty;cart.splice(editIndex,1);editIndex=-1}
@@ -298,7 +298,7 @@ function storeBuild(){
  if(existing)existing.qty=Math.min(99,qty(existing)+qty(conf));else cart.push(conf);
  saveCart();render();showCart();toast('Build saved to your bag');
 }
-function orderText(items){return 'VON Atelier demo order\n'+items.map(c=>qty(c)+'× '+desc(c)+' each\nIncluded per watch: '+includedItems.map(item=>'1× '+item.name+(item.note?' ('+item.note+')':'')).join(', ')).join('\n\n')+'\nBase price reduction: −'+cents(totalSavings(items))+'\nComplimentary extras: $0.00\nShipping: $0.00\nBag total: '+cents(cartTotal(items))+'\nEach watch requires its own order and payment.'}
+function orderText(items){return 'VON Atelier saved builds\n'+items.map(c=>qty(c)+'× '+desc(c)+' each\nIncluded per watch: '+includedItems.map(item=>'1× '+item.name+(item.note?' ('+item.note+')':'')).join(', ')).join('\n\n')+'\nBase price reduction: −'+cents(totalSavings(items))+'\nComplimentary extras: $0.00\nShipping: $0.00\nBag total: '+cents(cartTotal(items))+'\nContact VON to discuss these builds.'}
 $('#panelContent').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;for(const key of Object.keys(defaults)){if(t.dataset[key]){if(state[key]===t.dataset[key]&&!photoMode)return;state[key]=t.dataset[key];photoMode=false;render();return}}if(t.dataset.edit!=null)setStep(+t.dataset.edit);if(t.id==='share'){const url=new URL(location.href);url.search=new URLSearchParams(state);copyText(url.href)}});
 $('#tabs').addEventListener('click',e=>{let t=e.target.closest('[data-step]');if(t)setStep(+t.dataset.step)});
 $('#back').onclick=()=>setStep(step-1);
@@ -397,59 +397,14 @@ function renderInspection(){
  if(inspectionMode==='custom')drawWatch($('#inspectCanvas'),state);
  $('#inspectionContent').querySelectorAll('[data-inspect]').forEach(button=>button.onclick=()=>{inspectionMode=button.dataset.inspect;renderInspection();$('#inspectionContent').querySelector('[data-inspect="'+inspectionMode+'"]').focus({preventScroll:true})});
 }
-let checkoutMode='',checkoutItems=[],checkoutStep=0,demoIdentity=false,shippingConfirmed=false,chosenMethod='card',accepted=false,checkoutSignature='',checkoutDone=false;
+let checkoutMode='',checkoutItems=[],checkoutDone=false;
 let summaryExpanded=false;
 const buildURL=c=>{const u=new URL(location.href);u.search=new URLSearchParams(normalize(c));return u.href};
-function openCheckout(items,mode){
- if(!Array.isArray(items)||!items.length)return;
- const next=[{...normalize(items[0]),qty:1}],signature=mode+':'+JSON.stringify(next);checkoutMode=mode;
- if(signature!==checkoutSignature||checkoutDone){checkoutItems=next;checkoutSignature=signature;checkoutStep=0;demoIdentity=false;shippingConfirmed=false;chosenMethod='card';accepted=false;checkoutDone=false;summaryExpanded=false}
- renderCheckout();if(!$('#checkout').open)$('#checkout').showModal();
-}
+function openCheckout(items,mode){toast('Contact @von_sellsz on Instagram for order inquiries.')}
 function checkoutSummary(){
  return '<aside class="co-summary"><button class="co-mobile-toggle" id="coSummaryToggle" aria-expanded="'+summaryExpanded+'"><span>Order summary · '+checkoutItems.reduce((n,c)=>n+qty(c),0)+' '+(checkoutItems.reduce((n,c)=>n+qty(c),0)===1?'item':'items')+'</span><strong>'+cents(cartTotal(checkoutItems))+'</strong><span class="co-caret" aria-hidden="true">⌄</span></button><div class="co-summary-body '+(summaryExpanded?'expanded':'')+'"><header><h3>Order summary</h3><small>'+checkoutItems.reduce((n,c)=>n+qty(c),0)+' '+(checkoutItems.reduce((n,c)=>n+qty(c),0)===1?'item':'items')+'</small></header><div class="co-items">'+checkoutItems.map((c,i)=>'<article><div class="co-thumb"><canvas width="160" height="200" data-summary="'+i+'" role="img" aria-label="Watch preview"></canvas><span>'+qty(c)+'</span></div><div><b>'+get(bases,c.base).name+'</b><small>'+get(bezels,c.bezel).name+' · '+metalName(c)+'</small></div><strong>'+cents(total(c)*qty(c))+'</strong></article>').join('')+'</div><dl><div><dt>Before base reduction</dt><dd>'+cents(cartTotal(checkoutItems)+totalSavings(checkoutItems))+'</dd></div><div class="checkout-savings"><dt>25% off base (rounded down)</dt><dd>−'+cents(totalSavings(checkoutItems))+'</dd></div><div><dt>Accessories</dt><dd>Included</dd></div><div><dt>Shipping</dt><dd>Free</dd></div><div class="co-total"><dt>Total <small>USD</small></dt><dd>'+cents(cartTotal(checkoutItems))+'</dd></div></dl></div></aside>';
 }
 function bindSummary(){const t=$('#coSummaryToggle');if(t)t.onclick=()=>{summaryExpanded=!summaryExpanded;t.setAttribute('aria-expanded',summaryExpanded);$('.co-summary-body').classList.toggle('expanded',summaryExpanded)}}
-const coSteps=()=>'<nav class="co-steps" aria-label="Checkout steps">'+['Account','Shipping','Payment'].map((x,i)=>'<button type="button" data-costep="'+i+'" aria-current="'+(checkoutStep===i?'step':'false')+'" '+(i===1&&!demoIdentity||i===2&&!shippingConfirmed?'disabled':'')+' class="'+(checkoutStep===i?'current':checkoutStep>i?'complete':'')+'"><span>'+(checkoutStep>i?'✓':i+1)+'</span>'+x+'</button>').join('')+'</nav>';
-const coField=(label,val,wide=false)=>'<label class="'+(wide?'wide':'')+'">'+label+'<input type="text" value="'+val+'" readonly aria-readonly="true"></label>';
-const coButton=(id,label)=>'<button type="button" class="co-main" id="'+id+'">'+label+' <span aria-hidden="true">→</span></button>';
-function renderCheckout(){
- let main='';
- if(checkoutStep===0){
-  main='<h3>Sign in</h3><p class="co-caption">Your order confirmation and tracking will go to your account email.</p><button class="co-google" id="googleDemo" disabled><b>G</b> Continue with Google</button><small class="co-note">Google sign-in is planned. No real account is required for this demo.</small>'+coButton('demoIdentity','Sign in with demo account');
- }else if(checkoutStep===1){
-  main='<h3>Shipping address</h3><div class="co-address"><span>✓</span><div><b>Signed in</b><small>demo@von.example</small></div><button data-costep="0">Edit</button></div><p class="co-caption">Free shipping · sample address only.</p><div class="co-fields">'+coField('First name','Demo')+coField('Last name','Customer')+coField('Country / region','United States',true)+coField('Street address','123 Example Street',true)+coField('Apartment / unit (optional)','',true)+coField('City','Sample City',true)+coField('State','VA')+coField('ZIP code','00000')+'</div>'+coButton('shippingContinue','Continue to payment')+'<button class="co-back" data-costep="0">← Account</button>';
- }else if(checkoutStep===2){
-  const price=cents(cartTotal(checkoutItems));
-  main='<h3>Payment</h3><div class="co-address"><span>✓</span><div><b>Ship to Demo Customer</b><small>123 Example Street, Sample City, VA 00000</small></div><button data-costep="1">Edit</button></div><fieldset class="co-methods" aria-label="Payment method">'+[...paymentMethods].sort((a,b)=>a.id==='card'?-1:b.id==='card'?1:0).map(m=>'<label><input type="radio" name="payment" value="'+m.id+'" '+(chosenMethod===m.id?'checked':'')+'><span class="payment-mark '+m.badge+'">'+m.mark+'</span><b>'+m.name+'</b></label>').join('')+'</fieldset><div class="co-policy"><b>Pay '+price+' in full for one watch.</b><p>For multiple watches, complete a separate checkout and payment for each.</p><p>Underpayments are refunded; no watch ships.</p><p>After verified payment: confirmation email with watch image, order link and amount paid. Tracking is emailed after dispatch.</p></div><div class="co-agree"><input type="checkbox" id="agreeTerms" '+(accepted?'checked':'')+' aria-label="I have read the terms and order agreement"><span><label for="agreeTerms">I’ve read the</label> <button data-info="terms" type="button">terms</button> and <button data-info="contract" type="button">order agreement</button>.</span></div>'+coButton('payAction','Preview payment · '+price)+'<small class="co-preview-note">No money is collected in this demo.</small><button class="co-back" data-costep="1">← Shipping</button>';
- }
- $('#checkoutContent').innerHTML='<div class="co-layout"><section class="co-main-panel">'+coSteps()+main+'</section>'+checkoutSummary()+'</div>';
- bindSummary();
- document.querySelectorAll('[data-summary]').forEach(c=>drawWatch(c,checkoutItems[Number(c.dataset.summary)]));
- const pane=$('.co-main-panel');if(pane&&!reducedMotion.matches&&pane.animate)pane.animate([{opacity:.68,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:190,easing:'cubic-bezier(.2,.75,.25,1)'});
- $('#checkout').scrollTop=0;
- if($('#checkout').open){const h=pane.querySelector('h3');h.tabIndex=-1;h.focus({preventScroll:true})}
- document.querySelectorAll('[data-costep]').forEach(b=>b.onclick=()=>{checkoutStep=Number(b.dataset.costep);if(checkoutStep<=1)accepted=false;renderCheckout()});
- if(checkoutStep===0)$('#demoIdentity').onclick=()=>{demoIdentity=true;checkoutStep=1;renderCheckout()};
- if(checkoutStep===1)$('#shippingContinue').onclick=()=>{shippingConfirmed=true;checkoutStep=2;renderCheckout()};
- if(checkoutStep===2){
-  const refresh=()=>{$('#payAction').disabled=!(demoIdentity&&shippingConfirmed&&accepted);$('#payAction').classList.toggle('ready',!$('#payAction').disabled)};
-  document.querySelectorAll('input[name=payment]').forEach(r=>r.onchange=()=>{chosenMethod=r.value});
-  $('#agreeTerms').onchange=()=>{accepted=$('#agreeTerms').checked;refresh()};
-  $('#payAction').onclick=simulatePayment;refresh();
- }
-}
-function simulatePayment(){
- if(!demoIdentity||!shippingConfirmed||!accepted||checkoutDone)return;
- checkoutDone=true;
- const reference='VON-DEMO-'+(window.crypto?.randomUUID?.().slice(0,8)||Math.random().toString(36).slice(2,10)).toUpperCase();
- const items=checkoutItems.map((c,i)=>'<article class="co-receipt-item"><canvas width="320" height="400" data-receipt="'+i+'" role="img" aria-label="Item image preview"></canvas><div><b>'+get(bases,c.base).name+'</b><small>'+get(bezels,c.bezel).name+' · '+metalName(c)+' · '+qty(c)+'×</small><a href="'+buildURL(c)+'" target="_blank" rel="noopener">View your build →</a><button disabled data-download="'+i+'">Loading item image…</button></div></article>').join('');
- $('#checkoutContent').innerHTML='<div class="co-layout"><section class="co-main-panel"><h3>Confirmation preview</h3><p class="co-caption">Example email · no payment made or email sent.</p><div class="co-receipt"><b>VON Atelier</b><small>To: demo@von.example</small><div class="co-mail"><b>Order confirmation</b><h4>Thank you for your order.</h4><p>Order '+reference+'</p>'+items+'<dl><div><dt>Example amount paid</dt><dd>'+cents(cartTotal(checkoutItems))+'</dd></div><div><dt>Payment method</dt><dd>'+get(paymentMethods,chosenMethod).name+'</dd></div><div><dt>Shipping</dt><dd>Free</dd></div><div><dt>Tracking code</dt><dd>Sent by email when shipped.</dd></div></dl></div></div><button class="co-main" data-close="checkout">Back to builder <span>→</span></button></section>'+checkoutSummary()+'</div>';
- document.querySelectorAll('[data-summary]').forEach(c=>drawWatch(c,checkoutItems[Number(c.dataset.summary)]));
- bindSummary();$('#checkout').scrollTop=0;const heading=$('#checkoutContent h3');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
- document.querySelectorAll('[data-receipt]').forEach(async c=>{const index=Number(c.dataset.receipt),button=$('[data-download="'+index+'"]');const loaded=await drawWatch(c,checkoutItems[index]);if(!button?.isConnected)return;button.disabled=!loaded;button.textContent=loaded?'Download item image ↓':'Item image unavailable'});
- document.querySelectorAll('[data-download]').forEach(b=>b.onclick=()=>{const c=document.querySelector('[data-receipt="'+b.dataset.download+'"]');const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='VON-watch-preview.png';a.click()});
-}
 function warmAssets(){
  if(navigator.connection?.saveData||/2g|3g/.test(navigator.connection?.effectiveType||''))return;
  const list=bezels.filter(x=>x.asset&&x.id!==state.bezel).slice(0,2).map(z=>bezelURL(z,state.metal));
