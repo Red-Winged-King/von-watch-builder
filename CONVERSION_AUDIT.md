@@ -46,3 +46,12 @@ Date: December 27, 2026. This is a simulated customer journey and browser QA, no
 - Remaining barriers: real buyer proof, verified delivery/return terms, authorized payments and account/order backend, and representative real-customer analytics and A/B testing. No measured conversion improvement is claimed.
 
 - Temporarily removed a photo only from the QA server: previous preview remained visible, dimmed, with a clear warning and retry control. After restoring the photo, the preview reloaded correctly. Verified the V9.1 desktop heading was below sticky tabs with the header at the top.
+
+
+## V10 checks
+- Desktop browser: seven footage cards; clip 13 initially failed H.264 playback, then loaded and played muted at 360×640 in WebM fallback. MP4 retained for compatible devices.
+- All 37 FAQ dropdowns present; first expands. Five privacy-masked review excerpts displayed; the explicitly other-brand reference was excluded.
+- Complete sample account → sample US address → terms-gated payment → example proof → order pending review → seller verifies exact $168 → shipped with fictional USPS tracking → customer tracking displays shipped status and example code.
+- 390 px and 320 px responsive frames reviewed; header menu, builder preview, checkout and review/proof content displayed. No real customer details were entered.
+- Backend checks: checkout remains false; no order rows; one authorized seller; private proof bucket; anonymous order SELECT and order-create EXECUTE denied; direct authenticated insert denied; owner/seller RLS policy present. Advisor reported two informational notices for intentionally private, deny-all tables.
+- Production sign-in, live merchant payments, live image uploads, real-world tracking and email delivery not end-to-end tested; remain disabled on the public prototype.

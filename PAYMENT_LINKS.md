@@ -1,4 +1,4 @@
-# Payment amount setup — VON Atelier V6
+# Payment amount setup — VON Atelier V10
 
 Current sample catalog pricing (USD; free shipping and complimentary accessories; no tax calculations in demo).
 
@@ -31,7 +31,7 @@ $396.00, $465.00, $475.00, $534.00, $544.00, $554.00, $603.00, $613.00, $623.00,
 ### 5 watches (21 totals)
 $495.00, $564.00, $574.00, $633.00, $643.00, $653.00, $702.00, $712.00, $722.00, $732.00, $771.00, $781.00, $791.00, $801.00, $811.00, $840.00, $850.00, $860.00, $870.00, $880.00, $890.00
 
-For any cart: $99 × original-resin count + $168 × Bussdown/Thorn count + $178 × Spike/AK/Heart/Cross count. Larger quantities create more totals. No $70.00 order exists under the current catalog pricing.
+For any cart: $99 × original-resin count + $168 × Bussdown/Thorn count + $178 × Spike/AK/Heart/Cross count. The live order schema caps each checkout at five watches: 51 distinct subtotals across these five groups (55 grouped amounts, with duplicates). Larger orders should be quoted individually. No $70.00 order exists under the current catalog pricing.
 
 ## Setup checklist
 1. Confirm the final price list, taxes, free shipping scope, and approved merchant account before creating payment links.
@@ -42,3 +42,4 @@ For any cart: $99 × original-resin count + $168 × Bussdown/Thorn count + $178 
 6. Zelle is a planned manual option only if the bank allows business receiving. No recipient is included here.
 
 Reference: https://cash.app/us/en/legal/payment-links-contributors-no-account-tos and https://squareup.com/us/en/payment-links.
+

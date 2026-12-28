@@ -1,6 +1,6 @@
-# VON Atelier — Watch Builder V9 (comparison prototype)
+# VON Atelier — Watch Builder V10 (comparison prototype)
 
-A self-contained responsive website concept using the supplied G-SHOCK photos and bezel assets. No npm, build step, external script, or server-side code required.
+A self-contained responsive website concept using the supplied G-SHOCK photos and bezel assets. No npm or build step required for the static preview. Production order code is included but gated off.
 
 ## Run the prototype
 Open index.html or serve the folder over HTTP. Asset URLs are relative. The archive can be used as a static GitHub Pages project demonstration: upload its contents, including the entire assets directory and .nojekyll. **Do not use GitHub Pages for a live ecommerce business, payment processing, or collecting customer information.** See https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#pages.
@@ -21,7 +21,7 @@ Open index.html or serve the folder over HTTP. Asset URLs are relative. The arch
 3. Add verified customer reviews/photos and authorized social profile URLs. Do not fabricate proof.
 4. For confirmed merchant payments, use an eligible commercial checkout. Cash App’s ordinary no-account payment-link sender terms restrict that flow to personal non-commercial payments, even though Apple Pay and Google Pay are technically supported there. Do not use ordinary personal links for business sales. Square Payment Links is an example of commercial checkout supporting Cash App Pay, Apple Pay and Google Pay, subject to eligibility and setup. Zelle business receiving depends on the financial institution. No provider account or live payment link is configured in this project.
 5. On an ecommerce-capable host, use a secure order backend: unique order IDs, verified payment status, delivery address and contact details, payment reference, inventory and fulfillment status. Never mark orders paid from a customer-entered name alone. Confirm eligibility and approved payment integration. If an underpayment is received, do not fulfill; verify and refund the partial amount to the original payer through the provider. This is a proposed manually enforced policy, not an automatic refund system. See PAYMENT_LINKS.md for current catalog amounts.
-6. For Google authentication, configure Google OAuth and a secure hosted backend with appropriate access control (e.g. Supabase). No API keys or secrets belong in public assets. No auth configuration or credentials are included in this repository.
+6. For Google authentication, configure Google OAuth and a secure hosted backend with appropriate access control (e.g. Supabase). No secret or service-role keys belong in public assets. V10 includes the public Supabase project URL and publishable key, not OAuth secrets.
 7. The demo does not collect customer identifiers, personal details, payments, or orders. Only build choices, bag quantities and theme are saved locally.
 
 G-SHOCK and CASIO are their respective owners’ trademarks. Independent concept builder, not affiliated with CASIO. 
@@ -47,3 +47,12 @@ G-SHOCK and CASIO are their respective owners’ trademarks. Independent concept
 
 ### V9.1 deployment polish
 - Step changes scroll to the document top so the desktop sticky tabs never hide the next step heading. The same behavior applies on small screens.
+
+
+## Version 10 — order and proof workflow
+
+- Seven seller-supplied watch videos with lazy-loaded posters, muted playback in a modal and WebM/MP4 compatibility; five masked customer review excerpts; all 37 FAQ questions.
+- Instagram support is @von_sellsz. United States-only shipping design.
+- My orders and tracking dashboard, sample checkout, sample seller inbox, review, approval and carrier tracking. The public Pages version uses only fictional data saved on the visitor's device.
+- A separate Supabase project has the database schema, private screenshot bucket and restricted seller role installed. Real Google OAuth, orders, private image uploads and fulfillment need a properly configured production store, approved payment links and policies. The real checkout is intentionally disabled.
+- See backend/SETUP.md for activation and privacy checks; see PAYMENT_LINKS.md for 51 possible fixed subtotals. No real payment, email, or personal information is collected in the Pages preview.
