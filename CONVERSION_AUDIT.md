@@ -61,3 +61,7 @@ Date: December 27, 2026. This is a simulated customer journey and browser QA, no
 - Two premium watches in bag: $306.50 bag total. Checkout one: $153.25 with $24.75 base reduction. Sample proof creates one record, removes one watch, and leaves the second watch in the bag. Second checkout produces a distinct order reference and $153.25 total.
 - Inspected 390 px and 320 px layouts with new labels and prices.
 - Applied backend migration with zero existing orders/links. Verified checkout remains disabled, max_items=1, order price constraints accept only 7425/14325/15325 cents, and one-watch quantity constraint. No real payment was made.
+
+## V12 whole-dollar pricing
+- Tested all 252 base / bezel / metal combinations; only $74, $143, $153 totals are possible, with $25 base savings. One-watch checkout logic remains unchanged.
+- Updated backend allowed link/order amounts to 7400, 14300, 15300 cents. Live checkout remains disabled.

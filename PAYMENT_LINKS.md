@@ -1,12 +1,12 @@
-# VON Atelier V11 — one watch, one payment
+# VON Atelier V12 — one watch, one payment
 
-The permanent 25% reduction applies to the $99 previous builder base price, not the ice upgrade. The current base price is $74.25 (a $24.75 reduction). All 12 base dials have the same price.
+The permanent 25% reduction applies to the $99 previous builder base price, not the ice upgrade. The 25% calculation is $74.25, rounded down to $74 (a $25 reduction). All 12 base dials have the same price.
 
 | Exact amount (USD) | Watch configuration |
 |---:|---|
-| $74.25 | Original resin |
-| $143.25 | Bussdown or Thorn (+$69) |
-| $153.25 | Spike, AK, Heart or Cross (+$79) |
+| $74 | Original resin |
+| $143 | Bussdown or Thorn (+$69) |
+| $153 | Spike, AK, Heart or Cross (+$79) |
 
 Silver, yellow gold and rose gold finishes add $0. Included accessories and proposed shipping add $0.
 

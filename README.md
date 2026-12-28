@@ -1,4 +1,4 @@
-# VON Atelier — Watch Builder V11 (comparison prototype)
+# VON Atelier — Watch Builder V12 (comparison prototype)
 
 A self-contained responsive website concept using the supplied G-SHOCK photos and bezel assets. No npm or build step required for the static preview. Production order code is included but gated off.
 
@@ -61,3 +61,6 @@ G-SHOCK and CASIO are their respective owners’ trademarks. Independent concept
 - All base watches reduced from the previous builder price of $99 to $74.25 (25% reduction). Ice prices remain unchanged. New totals: $74.25, $143.25, $153.25.
 - The bag can retain multiple watches; each checkout creates exactly one watch order. After the bag order is submitted, one matching watch is removed, and the remaining watches can be checked out independently.
 - Production database migration enforces one watch and three permitted order amounts. Checkout remains disabled until production setup.
+
+## Version 12 — whole-dollar pricing
+- Round the 25% discounted base price of $74.25 down to $74. The three one-watch payment amounts are now $74, $143 and $153. Savings shown are $25 per watch.

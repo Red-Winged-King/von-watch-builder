@@ -2,9 +2,9 @@
   "note": "Configuration worksheet only; not loaded by the demo. Each approved link covers exactly one watch; confirm final taxes, shipping and commercial provider before activation.",
   "currency": "USD",
   "single_watch_links": {
-    "74.25": null,
-    "143.25": null,
-    "153.25": null
+    "74": null,
+    "143": null,
+    "153": null
   },
   "zelle_business_recipient": null
 }

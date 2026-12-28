@@ -50,7 +50,7 @@ async function getOrders(all=false){
 function demoOrders(){const s=read(orderListKey,[]);return Array.isArray(s)?s.filter(o=>o?.id?.startsWith('demo-')&&Array.isArray(o.items)):[]}
 function demoFixtures(){
  const now=new Date().toISOString();
- return [{id:'demo-example-order',reference:'VON-DEMO-EXAMPLE',items:[{base:'95-white',bezel:'pave',metal:'rose',qty:1,unit_cents:14325}],total_cents:14325,status:'payment_review',customer_email:'demo@example.invalid',shipping:{name:'Demo customer',street:'123 Example Street',unit:'',city:'Sample City',state:'VA',zip:'00000',country:'US'},payment_method:'merchant_card',created_at:now,updated_at:now}];
+ return [{id:'demo-example-order',reference:'VON-DEMO-EXAMPLE',items:[{base:'95-white',bezel:'pave',metal:'rose',qty:1,unit_cents:14300}],total_cents:14300,status:'payment_review',customer_email:'demo@example.invalid',shipping:{name:'Demo customer',street:'123 Example Street',unit:'',city:'Sample City',state:'VA',zip:'00000',country:'US'},payment_method:'merchant_card',created_at:now,updated_at:now}];
 }
 function orderCard(o,admin=false,isDemo=false){
  const code=trackingURL(o),ship=o.shipping||{},canPay=o.status==='awaiting_payment',status=statusNames[o.status]||'Status unavailable';

@@ -31,7 +31,7 @@ const FAQ_GROUPS=[
  ['Where can I see real customer watches?','Open Reviews / Proof for seller-supplied watch footage and anonymized customer feedback. The clips show examples, not necessarily the exact configuration you select.']
  ]],
  ['Stones and pricing',[
- ['How much is a finished watch?','Every base watch has a permanent 25% price reduction from the previous $99 builder price. Current catalog prices are $74.25 original resin, $143.25 with Bussdown or Thorn ice, and $153.25 with Spike, AK, Heart or Cross. Metal finishes add $0. Final taxes, availability and total must be confirmed before a real payment.'],
+ ['How much is a finished watch?','Every base watch has a permanent 25% price reduction from the previous $99 builder price, rounded down to a whole dollar. Current catalog prices are $74 original resin, $143 with Bussdown or Thorn ice, and $153 with Spike, AK, Heart or Cross. Metal finishes add $0. Final taxes, availability and total must be confirmed before a real payment.'],
  ['How much more is moissanite?','Moissanite is not a selectable upgrade in this builder. No moissanite upgrade price is set. Contact VON if you want to discuss a different configuration.'],
  ['Are the stones diamonds?','No diamond or gemstone certification is claimed in the current builder. The iced bezel is a decorative replacement; ask the seller for verified material specifications before purchasing.'],
  ['Which stone should I choose?','The current builder does not offer a separate stone material selector. Choose the design and metal finish based on the photos and clips.'],

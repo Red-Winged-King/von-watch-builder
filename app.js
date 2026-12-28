@@ -32,7 +32,7 @@ const includedItems=[
 ];
 const defaults={base:'95-black',bezel:'pave',metal:'silver'};
 const money=n=>'$'+n.toLocaleString('en-US');
-const cents=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const cents=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2});
 const extrasValue=includedItems.reduce((sum,item)=>sum+item.value,0);
 const icon=(name,cls='')=>'<img class="small-icon '+cls+'" src="assets/icons/'+name+'.svg" alt="" width="24" height="24" aria-hidden="true">';
 const struckValue=value=>'<s class="estimated-price">'+cents(value)+'</s>';
@@ -60,7 +60,7 @@ const cartCount=()=>cart.reduce((n,c)=>n+qty(c),0);
 const cartTotal=items=>items.reduce((n,c)=>n+total(c)*qty(c),0);
 const selectionKey=c=>[c.base,c.bezel,c.bezel==='resin'?'':c.metal].join('|');
 const BASE_DISCOUNT=25;
-const basePrice=b=>Math.round(b.price*(100-BASE_DISCOUNT))/100;
+const basePrice=b=>Math.floor(b.price*(100-BASE_DISCOUNT)/100);
 const baseSavings=b=>b.price-basePrice(b);
 const total=c=>basePrice(get(bases,c.base))+get(bezels,c.bezel).price;
 const totalSavings=items=>items.reduce((n,c)=>n+baseSavings(get(bases,c.base))*qty(c),0);
@@ -219,7 +219,7 @@ function renderPanel(){
  const sig=[String(step),step===1?state.base:step===2?JSON.stringify(state):''].join(':');
  if(sig===lastPanelSignature){refreshSelection(panel);if(step===1)updateBezelControls(panel);return}
  const changed=lastPanelStep!==step&&lastPanelStep!==-1;lastPanelStep=step;lastPanelSignature=sig;
- if(step===0)panel.innerHTML=sectionTitle('Choose your G-SHOCK.','Choose your base watch. Ice is optional.')+'<div class="base-price-offer"><span class="discount-mark">25% base price reduction</span><span><b>'+cents(basePrice(b))+'</b> <small>Previous builder price '+cents(b.price)+'</small></span></div>'+trustLinks()+'<div class="section-label">Custom dials <span>From '+money(basePrice(b))+'</span></div><div class="options">'+bases.map(baseCard).join('')+'</div>';
+ if(step===0)panel.innerHTML=sectionTitle('Choose your G-SHOCK.','Choose your base watch. Ice is optional.')+'<div class="base-price-offer"><span class="discount-mark">25% off base · rounded down</span><span><b>'+cents(basePrice(b))+'</b> <small>Previous builder price '+cents(b.price)+'</small></span></div>'+trustLinks()+'<div class="section-label">Custom dials <span>From '+money(basePrice(b))+'</span></div><div class="options">'+bases.map(baseCard).join('')+'</div>';
  if(step===1){
   panel.innerHTML=sectionTitle('Choose your ice.','Pick a bezel and metal finish. Original resin adds $0.')+trustLinks()+
    '<div class="section-label">Bezel style</div><div class="options">'+bezels.map(z=>'<button class="option bezel '+(state.bezel===z.id?'selected':'')+'" data-bezel="'+z.id+'" aria-pressed="'+(state.bezel===z.id)+'">'+canvas('z-'+z.id,180,150)+'<strong>'+z.name+'</strong><small>'+(z.price?'+'+money(z.price):'Included')+'</small></button>').join('')+'</div>'+
@@ -394,7 +394,7 @@ function openCheckout(items,mode){
  renderCheckout();if(!$('#checkout').open)$('#checkout').showModal();
 }
 function checkoutSummary(){
- return '<aside class="co-summary"><button class="co-mobile-toggle" id="coSummaryToggle" aria-expanded="'+summaryExpanded+'"><span>Order summary · '+checkoutItems.reduce((n,c)=>n+qty(c),0)+' '+(checkoutItems.reduce((n,c)=>n+qty(c),0)===1?'item':'items')+'</span><strong>'+cents(cartTotal(checkoutItems))+'</strong><span class="co-caret" aria-hidden="true">⌄</span></button><div class="co-summary-body '+(summaryExpanded?'expanded':'')+'"><header><h3>Order summary</h3><small>'+checkoutItems.reduce((n,c)=>n+qty(c),0)+' '+(checkoutItems.reduce((n,c)=>n+qty(c),0)===1?'item':'items')+'</small></header><div class="co-items">'+checkoutItems.map((c,i)=>'<article><div class="co-thumb"><canvas width="160" height="200" data-summary="'+i+'" role="img" aria-label="Watch preview"></canvas><span>'+qty(c)+'</span></div><div><b>'+get(bases,c.base).name+'</b><small>'+get(bezels,c.bezel).name+' · '+metalName(c)+'</small></div><strong>'+cents(total(c)*qty(c))+'</strong></article>').join('')+'</div><dl><div><dt>Before base reduction</dt><dd>'+cents(cartTotal(checkoutItems)+totalSavings(checkoutItems))+'</dd></div><div class="checkout-savings"><dt>25% base price reduction</dt><dd>−'+cents(totalSavings(checkoutItems))+'</dd></div><div><dt>Accessories</dt><dd>Included</dd></div><div><dt>Shipping</dt><dd>Free</dd></div><div class="co-total"><dt>Total <small>USD</small></dt><dd>'+cents(cartTotal(checkoutItems))+'</dd></div></dl></div></aside>';
+ return '<aside class="co-summary"><button class="co-mobile-toggle" id="coSummaryToggle" aria-expanded="'+summaryExpanded+'"><span>Order summary · '+checkoutItems.reduce((n,c)=>n+qty(c),0)+' '+(checkoutItems.reduce((n,c)=>n+qty(c),0)===1?'item':'items')+'</span><strong>'+cents(cartTotal(checkoutItems))+'</strong><span class="co-caret" aria-hidden="true">⌄</span></button><div class="co-summary-body '+(summaryExpanded?'expanded':'')+'"><header><h3>Order summary</h3><small>'+checkoutItems.reduce((n,c)=>n+qty(c),0)+' '+(checkoutItems.reduce((n,c)=>n+qty(c),0)===1?'item':'items')+'</small></header><div class="co-items">'+checkoutItems.map((c,i)=>'<article><div class="co-thumb"><canvas width="160" height="200" data-summary="'+i+'" role="img" aria-label="Watch preview"></canvas><span>'+qty(c)+'</span></div><div><b>'+get(bases,c.base).name+'</b><small>'+get(bezels,c.bezel).name+' · '+metalName(c)+'</small></div><strong>'+cents(total(c)*qty(c))+'</strong></article>').join('')+'</div><dl><div><dt>Before base reduction</dt><dd>'+cents(cartTotal(checkoutItems)+totalSavings(checkoutItems))+'</dd></div><div class="checkout-savings"><dt>25% off base (rounded down)</dt><dd>−'+cents(totalSavings(checkoutItems))+'</dd></div><div><dt>Accessories</dt><dd>Included</dd></div><div><dt>Shipping</dt><dd>Free</dd></div><div class="co-total"><dt>Total <small>USD</small></dt><dd>'+cents(cartTotal(checkoutItems))+'</dd></div></dl></div></aside>';
 }
 function bindSummary(){const t=$('#coSummaryToggle');if(t)t.onclick=()=>{summaryExpanded=!summaryExpanded;t.setAttribute('aria-expanded',summaryExpanded);$('.co-summary-body').classList.toggle('expanded',summaryExpanded)}}
 const coSteps=()=>'<nav class="co-steps" aria-label="Checkout steps">'+['Account','Shipping','Payment'].map((x,i)=>'<button type="button" data-costep="'+i+'" aria-current="'+(checkoutStep===i?'step':'false')+'" '+(i===1&&!demoIdentity||i===2&&!shippingConfirmed?'disabled':'')+' class="'+(checkoutStep===i?'current':checkoutStep>i?'complete':'')+'"><span>'+(checkoutStep>i?'✓':i+1)+'</span>'+x+'</button>').join('')+'</nav>';
