@@ -238,3 +238,17 @@
 @media(max-width:760px) and (min-height:481px){
  html{scroll-padding-top:calc(var(--studio-header) + var(--stage-height) + 8px);scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 }
+
+/* V15: three compact dial cards per row, including narrow phones. */
+@media(max-width:760px){
+ body[data-studio-step="0"] .options{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ body[data-studio-step="0"] .option{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:3px;min-height:84px;padding:6px 3px}
+ body[data-studio-step="0"] .option .product-photo{width:48px;max-width:48px;height:49px;flex:0 0 auto;margin:0}
+ body[data-studio-step="0"] .option strong{font-size:11px;line-height:1.2;white-space:normal}
+}
+@media(max-width:360px){
+ body[data-studio-step="0"] .options{gap:6px}
+ body[data-studio-step="0"] .option{min-height:80px;padding:5px 2px}
+ body[data-studio-step="0"] .option .product-photo{width:43px;max-width:43px;height:45px}
+ body[data-studio-step="0"] .option strong{font-size:10.5px}
+}

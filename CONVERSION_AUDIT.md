@@ -78,3 +78,6 @@ Date: December 27, 2026. This is a simulated customer journey and browser QA, no
 - Increased the mobile stage to approximately 48% of the visible viewport, removed canvas inset and reclaimed the disclaimer row. Added short-webview guardrails to keep options scrollable.
 - Theme icon is monochrome text instead of an emoji-prone sun glyph. Prior V13 price, free shipping and checkout refinements retained.
 - Checked the 390×640 in-app browser-size viewport as well as 390×844 and 320×640. Selected a white base and rose-gold finish, scrolled through options with the preview pinned, and verified the light-mode reveal and compact footer.
+
+## V15
+- Three dial choices per row in the mobile grid, with watch thumbnails above compact labels; the desktop grid, large preview and checkout behavior are unchanged.
