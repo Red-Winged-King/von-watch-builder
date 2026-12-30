@@ -811,3 +811,90 @@ body.motion-paused .idle-light,body.motion-paused .idle-orbit,.stage.is-offscree
 /* Keep shipping-collection descriptions readable at narrow phone widths. */
 .source-tabs .source-tagline{white-space:normal;line-height:1.25}
 @media(max-width:760px){.source-tabs>button{min-height:54px}.source-tabs .source-tagline{font-size:10px}}
+
+/* V23 — smoked liquid glass: softly curved footer and matching step controls.
+   Keep the primary action high contrast and the existing checkout glow intact. */
+:root,[data-theme=dark]{
+ --glass-footer:radial-gradient(ellipse at 75% 0%,#a8173e28 0%,transparent 61%),linear-gradient(145deg,#323238df 0%,#19191de8 47%,#17171be8 100%);
+ --glass-edge:#f4b1c23b;
+ --glass-rim:#ffffff23;
+ --glass-shadow:0 -8px 28px #b0163520,0 -4px 16px #0005,inset 0 1px 0 #ffe6ec44,inset 0 -1px 0 #0005;
+ --glass-step:radial-gradient(ellipse at 87% 95%,#79122b19 0%,transparent 72%),linear-gradient(155deg,#36363d98 0%,#242429b8 42%,#17171bd6 100%);
+ --glass-step-active:radial-gradient(ellipse at 91% 8%,#d33b5c27 0%,transparent 62%),linear-gradient(155deg,#3b2d37cf,#272329e8 52%,#20171ed9);
+ --glass-step-edge:#ffffff24;
+ --glass-step-active-edge:#ec6f8c89;
+ --glass-step-highlight:inset 0 1px 1px #ffffff25,inset 0 -1px 1px #0005,0 3px 9px #0003;
+ --glass-step-active-shadow:inset 0 1px 1px #ffdfeb40,inset 0 0 13px #c63b5a13,0 3px 12px #ca214726;
+ --glass-count-bg:#dc587a;--glass-count-ink:#fff;
+}
+[data-theme=light]{
+ --glass-footer:radial-gradient(ellipse at 75% 0%,#ec739c20,transparent 60%),linear-gradient(145deg,#ffffffd9,#f2edf0e6 56%,#f5f4f5ed);
+ --glass-edge:#be5c763f;--glass-rim:#fff9;
+ --glass-shadow:0 -8px 25px #b5234720,0 -4px 16px #0001,inset 0 1px 0 #fff;
+ --glass-step:radial-gradient(ellipse at 90% 100%,#f0c4d326,transparent 70%),linear-gradient(155deg,#ffffffe6,#e6e5e8c9);
+ --glass-step-active:radial-gradient(ellipse at 90% 10%,#eac1cd9e,transparent 65%),linear-gradient(155deg,#f9f6f7e8,#efdae0d9);
+ --glass-step-edge:#a6a4ab55;--glass-step-active-edge:#be4268a0;
+ --glass-step-highlight:inset 0 1px 1px #fff,0 3px 9px #0001;
+ --glass-step-active-shadow:inset 0 1px 1px #fff,0 3px 10px #b8264a22;
+ --glass-count-bg:#b72d50;--glass-count-ink:#fff;
+}
+.panel .bottom{
+ border:1px solid var(--glass-edge);border-bottom:0;
+ border-radius:26px 26px 0 0;
+ background:var(--glass-footer);
+ box-shadow:var(--glass-shadow);
+ -webkit-backdrop-filter:blur(19px) saturate(1.22);
+ backdrop-filter:blur(19px) saturate(1.22);
+ /* The inset rim follows the curved corners instead of creating a flat divider. */
+}
+.panel .bottom .price{position:relative}
+.panel .bottom .primary:not([hidden]){
+ box-shadow:inset 0 1px 0 #ffffffa0,0 3px 10px #0002!important;
+}
+.panel .tabs{
+ gap:8px;padding:12px 22px;
+ background:var(--studio-surface);
+ border-bottom-color:transparent;
+}
+.panel .tabs button{
+ min-width:0;min-height:49px;
+ border-radius:15px;
+ border:1px solid var(--glass-step-edge);
+ background:var(--glass-step);
+ color:var(--muted);
+ box-shadow:var(--glass-step-highlight);
+ transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease,color .22s ease;
+}
+.panel .tabs button.active{
+ color:var(--ink);
+ border-color:var(--glass-step-active-edge);
+ background:var(--glass-step-active);
+ box-shadow:var(--glass-step-active-shadow);
+}
+.panel .tabs button.done:not(.active){color:var(--ink);border-color:var(--glass-step-edge)}
+.panel .tabs button.active span{
+ background:var(--glass-count-bg);color:var(--glass-count-ink);
+ border-color:transparent;box-shadow:inset 0 1px 1px #ffffff45,0 0 8px #e64d7027;
+}
+.panel .tabs button.active::after{display:none}
+.panel .tabs button:focus-visible,.panel .bottom button:focus-visible{outline:2px solid #ff7996;outline-offset:3px}
+@media(hover:hover){
+ .panel .tabs button:hover:not(.active){
+  color:var(--ink);transform:translateY(-1px);
+  border-color:var(--glass-step-active-edge);background:var(--glass-step-active);
+  box-shadow:var(--glass-step-active-shadow);
+ }
+}
+.panel .tabs button:active{transform:scale(.975)}
+@media(min-width:761px){.panel .bottom{margin:0 12px;padding-left:18px;padding-right:18px}}
+@media(max-width:760px){
+ .panel .tabs{gap:7px;padding:9px 12px 10px}
+ .panel .tabs button{min-height:44px;border-radius:13px;padding:7px 4px}
+ .panel .bottom{border-radius:24px 24px 0 0;left:0;right:0;margin:0}
+}
+@media(max-width:350px){
+ .panel .tabs{gap:5px;padding-inline:9px}
+ .panel .tabs button{gap:3px}
+ .panel .bottom{border-radius:21px 21px 0 0}
+}
+@media(prefers-reduced-motion:reduce){.panel .tabs button{transition:none;transform:none!important}}
