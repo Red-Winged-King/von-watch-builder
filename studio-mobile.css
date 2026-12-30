@@ -815,12 +815,12 @@ body.motion-paused .idle-light,body.motion-paused .idle-orbit,.stage.is-offscree
 /* V23 — smoked liquid glass: softly curved footer and matching step controls.
    Keep the primary action high contrast and the existing checkout glow intact. */
 :root,[data-theme=dark]{
- --glass-footer:radial-gradient(ellipse at 75% 0%,#a8173e28 0%,transparent 61%),linear-gradient(145deg,#323238df 0%,#19191de8 47%,#17171be8 100%);
+ --glass-footer:radial-gradient(ellipse at 75% 0%,#a8173e26 0%,transparent 61%),linear-gradient(145deg,#32323866 0%,#19191d88 47%,#17171b99 100%);
  --glass-edge:#f4b1c23b;
  --glass-rim:#ffffff23;
  --glass-shadow:0 -8px 28px #b0163520,0 -4px 16px #0005,inset 0 1px 0 #ffe6ec44,inset 0 -1px 0 #0005;
- --glass-step:radial-gradient(ellipse at 87% 95%,#79122b19 0%,transparent 72%),linear-gradient(155deg,#36363d98 0%,#242429b8 42%,#17171bd6 100%);
- --glass-step-active:radial-gradient(ellipse at 91% 8%,#d33b5c27 0%,transparent 62%),linear-gradient(155deg,#3b2d37cf,#272329e8 52%,#20171ed9);
+ --glass-step:radial-gradient(ellipse at 87% 95%,#79122b12 0%,transparent 72%),linear-gradient(155deg,#5c5c6645 0%,#2424293b 42%,#17171b32 100%);
+ --glass-step-active:radial-gradient(ellipse at 91% 8%,#d33b5c22 0%,transparent 62%),linear-gradient(155deg,#58364366,#35283366 52%,#20171e50);
  --glass-step-edge:#ffffff24;
  --glass-step-active-edge:#ec6f8c89;
  --glass-step-highlight:inset 0 1px 1px #ffffff25,inset 0 -1px 1px #0005,0 3px 9px #0003;
@@ -828,11 +828,11 @@ body.motion-paused .idle-light,body.motion-paused .idle-orbit,.stage.is-offscree
  --glass-count-bg:#dc587a;--glass-count-ink:#fff;
 }
 [data-theme=light]{
- --glass-footer:radial-gradient(ellipse at 75% 0%,#ec739c20,transparent 60%),linear-gradient(145deg,#ffffffd9,#f2edf0e6 56%,#f5f4f5ed);
+ --glass-footer:radial-gradient(ellipse at 75% 0%,#ec739c16,transparent 60%),linear-gradient(145deg,#ffffff80,#f2edf099 56%,#f5f4f5b0);
  --glass-edge:#be5c763f;--glass-rim:#fff9;
  --glass-shadow:0 -8px 25px #b5234720,0 -4px 16px #0001,inset 0 1px 0 #fff;
- --glass-step:radial-gradient(ellipse at 90% 100%,#f0c4d326,transparent 70%),linear-gradient(155deg,#ffffffe6,#e6e5e8c9);
- --glass-step-active:radial-gradient(ellipse at 90% 10%,#eac1cd9e,transparent 65%),linear-gradient(155deg,#f9f6f7e8,#efdae0d9);
+ --glass-step:radial-gradient(ellipse at 90% 100%,#f0c4d320,transparent 70%),linear-gradient(155deg,#ffffff66,#e6e5e870);
+ --glass-step-active:radial-gradient(ellipse at 90% 10%,#eac1cd66,transparent 65%),linear-gradient(155deg,#f9f6f780,#efdae070);
  --glass-step-edge:#a6a4ab55;--glass-step-active-edge:#be4268a0;
  --glass-step-highlight:inset 0 1px 1px #fff,0 3px 9px #0001;
  --glass-step-active-shadow:inset 0 1px 1px #fff,0 3px 10px #b8264a22;
@@ -843,8 +843,8 @@ body.motion-paused .idle-light,body.motion-paused .idle-orbit,.stage.is-offscree
  border-radius:26px 26px 0 0;
  background:var(--glass-footer);
  box-shadow:var(--glass-shadow);
- -webkit-backdrop-filter:blur(19px) saturate(1.22);
- backdrop-filter:blur(19px) saturate(1.22);
+ -webkit-backdrop-filter:blur(8px) saturate(1.16);
+ backdrop-filter:blur(8px) saturate(1.16);
  /* The inset rim follows the curved corners instead of creating a flat divider. */
 }
 .panel .bottom .price{position:relative}
@@ -898,3 +898,14 @@ body.motion-paused .idle-light,body.motion-paused .idle-orbit,.stage.is-offscree
  .panel .bottom{border-radius:21px 21px 0 0}
 }
 @media(prefers-reduced-motion:reduce){.panel .tabs button{transition:none;transform:none!important}}
+
+/* V24 — clearer smoked glass. Let the thumbnails and cards remain visible
+   beneath the footer while retaining readable prices and a high-contrast CTA. */
+.panel .tabs{background:transparent}
+.panel .tabs button{-webkit-backdrop-filter:blur(8px) saturate(1.14);backdrop-filter:blur(8px) saturate(1.14)}
+[data-theme=dark] .panel .bottom .price{text-shadow:0 1px 4px #000c,0 1px 9px #0009}
+[data-theme=light] .panel .bottom .price{text-shadow:0 1px 4px #ffffffe0}
+@supports not ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
+ [data-theme=dark] .panel .bottom{background:#161417d9}
+ [data-theme=light] .panel .bottom{background:#f5f1f3e8}
+}
