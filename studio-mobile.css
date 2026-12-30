@@ -912,7 +912,7 @@ body.motion-paused .idle-light,body.motion-paused .idle-orbit,.stage.is-offscree
 
 
 /* V25 — reveal the glass total only after interacting with the builder. */
-.panel .bottom[hidden]{display:none!important}
+.panel .bottom[hidden],body:not(.build-bar-visible) .panel .bottom{display:none!important}
 .panel .bottom:not([hidden]){
  animation:build-bar-enter .42s cubic-bezier(.22,.85,.24,1) both;
 }
