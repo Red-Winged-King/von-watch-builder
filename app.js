@@ -300,8 +300,11 @@ function updatePreview(){
  const button=$('#photoToggle');button.hidden=state.bezel==='resin';button.textContent=photoMode?'Custom':'Original';button.setAttribute('aria-label',photoMode?'View custom build':'View original watch');
 }
 function render(){document.body.dataset.studioStep=String(step);updatePreview();renderPanel();document.querySelectorAll('[data-step]').forEach(t=>{let n=Number(t.dataset.step);t.classList.toggle('active',n===step);t.classList.toggle('done',n<step);t.setAttribute('aria-current',n===step?'step':'false')});$('#back').hidden=step===0;$('#next').textContent=step===0&&!sourceInventory(activeSource).length?'Browse USA':['Choose ice','Review build',editIndex>=0?'Update bag':'Add to bag'][step];$('#checkoutNow').hidden=step!==2}
-function selectSource(id){koreaLimit=30;koreaQuery='';if(!sources.some(o=>o.id===id))return;activeSource=id;const items=sourceInventory(id);if(items.length&&sourceOf(state)!==id){state={...state,base:items[0].id,bezel:'resin',metal:'silver'};photoMode=false}render();}
-function setStep(n){const prev=step;step=Math.max(0,Math.min(2,n));activeSource=sourceOf(state);render();if(prev!==step){window.scrollTo({top:0,behavior:reducedMotion.matches?'auto':'smooth'});const h=$('#panelContent h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
+// Reveal the purchase controls only after a deliberate builder interaction.
+function showBuildBar(){const bar=$('#buildBar');if(bar.hidden){bar.hidden=false;document.body.classList.add('build-bar-visible')}}
+function hideBuildBar(){const bar=$('#buildBar');bar.hidden=true;document.body.classList.remove('build-bar-visible')}
+function selectSource(id){koreaLimit=30;koreaQuery='';if(!sources.some(o=>o.id===id))return;showBuildBar();activeSource=id;const items=sourceInventory(id);if(items.length&&sourceOf(state)!==id){state={...state,base:items[0].id,bezel:'resin',metal:'silver'};photoMode=false}render();}
+function setStep(n){showBuildBar();const prev=step;step=Math.max(0,Math.min(2,n));activeSource=sourceOf(state);render();if(prev!==step){window.scrollTo({top:0,behavior:reducedMotion.matches?'auto':'smooth'});const h=$('#panelContent h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 $('#mobileBaseChip').onclick=()=>setStep(0);
 $('#mobileIceChip').onclick=()=>setStep(1);
 document.querySelector('[data-home]').onclick=()=>{$('#mobileMenu').close();setStep(0)};
@@ -333,13 +336,13 @@ function storeBuild(){
 }
 function orderText(items){return 'VON Atelier saved builds\n'+items.map(c=>qty(c)+'× '+desc(c)+' each\nIncluded per watch: '+includedItems.map(item=>'1× '+item.name+(item.note?' ('+item.note+')':'')).join(', ')).join('\n\n')+'\nBase price reduction: −'+cents(totalSavings(items))+'\nComplimentary extras: $0.00\nShipping: $0.00\nBag total: '+cents(cartTotal(items))+'\nContact VON to discuss these builds.'}
 $('#panelContent').addEventListener('input',e=>{if(e.target.id==='koreaSearch'){koreaQuery=e.target.value.trim().toLowerCase();koreaLimit=30;applyKoreaFilter()}});
-$('#panelContent').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='koreaMore'){koreaLimit+=30;applyKoreaFilter();return}if(t.dataset.source){selectSource(t.dataset.source);return}for(const key of Object.keys(defaults)){if(t.dataset[key]){if(state[key]===t.dataset[key]&&!photoMode)return;state[key]=t.dataset[key];photoMode=false;render();return}}if(t.dataset.edit!=null)setStep(+t.dataset.edit);if(t.id==='share'){const url=new URL(location.href);url.search=new URLSearchParams(state);copyText(url.href)}});
+$('#panelContent').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='koreaMore'){koreaLimit+=30;applyKoreaFilter();return}if(t.dataset.source){selectSource(t.dataset.source);return}for(const key of Object.keys(defaults)){if(t.dataset[key]){showBuildBar();if(state[key]===t.dataset[key]&&!photoMode)return;state[key]=t.dataset[key];photoMode=false;render();return}}if(t.dataset.edit!=null)setStep(+t.dataset.edit);if(t.id==='share'){const url=new URL(location.href);url.search=new URLSearchParams(state);copyText(url.href)}});
 $('#tabs').addEventListener('click',e=>{let t=e.target.closest('[data-step]');if(t)setStep(+t.dataset.step)});
 $('#back').onclick=()=>setStep(step-1);
 $('#next').onclick=()=>{if(step===0&&!sourceInventory(activeSource).length){selectSource('usa');return}if(step<2){setStep(step+1);return}storeBuild()};
 $('#checkoutNow').onclick=()=>openCheckout([{...state,qty:1}],'single');
 $('#reset').onclick=()=>{if(previewKey(state)===previewKey(defaults)&&step===0&&activeSource==='usa'&&editIndex<0){toast('Your build is already reset');return}$('#resetConfirm').showModal()};
-$('#confirmReset').onclick=()=>{$('#resetConfirm').close();state={...defaults};editIndex=-1;photoMode=false;setStep(0);toast('New build started')};
+$('#confirmReset').onclick=()=>{$('#resetConfirm').close();state={...defaults};editIndex=-1;photoMode=false;setStep(0);hideBuildBar();toast('New build started')};
 $('#zoom').onclick=()=>openInspection(photoMode?'base':'custom');
 $('#bag').onclick=showCart;$('#cartClose').onclick=()=>$('#cart').close();$('#keepShopping').onclick=()=>$('#cart').close();
 $('#copyOrder').onclick=()=>copyText(orderText(cart));

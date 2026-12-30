@@ -909,3 +909,30 @@ body.motion-paused .idle-light,body.motion-paused .idle-orbit,.stage.is-offscree
  [data-theme=dark] .panel .bottom{background:#161417d9}
  [data-theme=light] .panel .bottom{background:#f5f1f3e8}
 }
+
+
+/* V25 — reveal the glass total only after interacting with the builder. */
+.panel .bottom[hidden]{display:none!important}
+.panel .bottom:not([hidden]){
+ animation:build-bar-enter .42s cubic-bezier(.22,.85,.24,1) both;
+}
+@keyframes build-bar-enter{
+ from{opacity:0;transform:translateY(24px) scale(.985)}
+ to{opacity:1;transform:none}
+}
+@media(max-width:760px){
+ body:not(.build-bar-visible){padding-bottom:env(safe-area-inset-bottom)}
+ @supports ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
+  [data-theme=dark] .panel{
+   --glass-footer:radial-gradient(ellipse at 75% 0%,#a8173e21 0%,transparent 61%),linear-gradient(145deg,#32323857 0%,#19191d79 47%,#17171b8c 100%);
+   --glass-step:radial-gradient(ellipse at 87% 95%,#79122b10 0%,transparent 72%),linear-gradient(155deg,#5c5c663d 0%,#24242933 42%,#17171b2b 100%);
+   --glass-step-active:radial-gradient(ellipse at 91% 8%,#d33b5c20 0%,transparent 62%),linear-gradient(155deg,#5836435c,#3528335c 52%,#20171e47);
+  }
+  [data-theme=light] .panel{
+   --glass-footer:radial-gradient(ellipse at 75% 0%,#ec739c14,transparent 60%),linear-gradient(145deg,#ffffff73,#f2edf08c 56%,#f5f4f5a3);
+   --glass-step:radial-gradient(ellipse at 90% 100%,#f0c4d31c,transparent 70%),linear-gradient(155deg,#ffffff5c,#e6e5e865);
+   --glass-step-active:radial-gradient(ellipse at 90% 10%,#eac1cd60,transparent 65%),linear-gradient(155deg,#f9f6f774,#efdae065);
+  }
+ }
+}
+@media(prefers-reduced-motion:reduce){.panel .bottom:not([hidden]){animation:none}}
