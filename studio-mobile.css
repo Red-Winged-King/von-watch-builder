@@ -807,3 +807,7 @@ body.motion-paused .idle-light,body.motion-paused .idle-orbit,.stage.is-offscree
 .korea-source-photo{display:block;aspect-ratio:1;width:min(100%,400px);max-height:100%;background-repeat:no-repeat;align-self:center;margin:auto}
 .inquiry-korea{display:block;font-size:10px;color:var(--muted,#aaa);line-height:1.2}
 @media(max-width:720px){.korea-tools{gap:8px}.korea-tools small{white-space:nowrap;font-size:10px}.korea-search{padding:7px 9px}.korea-search input{font-size:12px}.korea-note{font-size:11px;margin:0 0 8px}.korea-thumb{width:100%;height:auto!important;aspect-ratio:1}}
+
+/* Keep shipping-collection descriptions readable at narrow phone widths. */
+.source-tabs .source-tagline{white-space:normal;line-height:1.25}
+@media(max-width:760px){.source-tabs>button{min-height:54px}.source-tabs .source-tagline{font-size:10px}}
