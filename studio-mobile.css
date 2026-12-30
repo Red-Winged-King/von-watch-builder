@@ -794,3 +794,16 @@ body.is-contact-preview .checkout-dialog.glass-inquiry .co-head .close{backgroun
 @keyframes studio-light-drift{from{transform:translate3d(-5%,2%,0) rotate(-8deg) scale(.98)}to{transform:translate3d(6%,-3%,0) rotate(14deg) scale(1.08)}}
 body.motion-paused .idle-light,body.motion-paused .idle-orbit,.stage.is-offscreen .idle-light,.stage.is-offscreen .idle-orbit,body:has(dialog[open]) .idle-light,body:has(dialog[open]) .idle-orbit{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.idle-light,.idle-orbit,.source-empty-orbit{animation:none!important;will-change:auto}.idle-orbit{transform:translate(-50%,-50%)}}
+
+/* Korea collection: compact catalog controls, 3 per row on mobile. */
+.korea-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.korea-search{display:flex;align-items:center;gap:8px;flex:1;min-width:0;border:1px solid var(--line,#444);background:var(--card,#222);border-radius:12px;padding:8px 12px;color:inherit}
+.korea-search input{background:transparent;color:inherit;font:inherit;border:0;outline:none;width:100%;min-width:0}
+.korea-tools small,.korea-note{color:var(--muted,#a5a5ae);font-size:.78rem;font-weight:500}
+.korea-note{margin:0 0 12px}
+.option[hidden],.korea-more[hidden],#koreaEmpty[hidden]{display:none!important}
+.korea-thumb{display:block;background-repeat:no-repeat;aspect-ratio:1;flex-shrink:0}
+.korea-more{width:100%;margin:12px 0}
+.korea-source-photo{display:block;aspect-ratio:1;width:min(100%,400px);max-height:100%;background-repeat:no-repeat;align-self:center;margin:auto}
+.inquiry-korea{display:block;font-size:10px;color:var(--muted,#aaa);line-height:1.2}
+@media(max-width:720px){.korea-tools{gap:8px}.korea-tools small{white-space:nowrap;font-size:10px}.korea-search{padding:7px 9px}.korea-search input{font-size:12px}.korea-note{font-size:11px;margin:0 0 8px}.korea-thumb{width:100%;height:auto!important;aspect-ratio:1}}

@@ -13,7 +13,7 @@ const bases=[
 {id:'dept-black',name:'Shock Dept. · Black',asset:9,cx:598,cy:477,width:682,top:0,bottom:989,price:99},
 {id:'dept-white',name:'Shock Dept. · White',asset:10,cx:599,cy:476,width:662,top:0,bottom:989,price:99},
 {id:'anonymous',name:'Anonymous',asset:11,cx:598,cy:478,width:679,top:0,bottom:995,price:99}].map(b=>({source:'usa',...b}));
-// Add Korean inventory here with its own source, unique ID and calibrated photo asset.
+bases.push(...window.VON_KOREA_CATALOG);
 const sources=[{id:'usa',name:'USA'},{id:'korea',name:'Korea'}];
 const bezels=[
 {id:'resin',name:'Original resin',price:0,desc:'Original watch case'},
@@ -72,7 +72,7 @@ const total=c=>basePrice(get(bases,c.base))+get(bezels,c.bezel).price;
 const discountValue=c=>total(c)>100?cents(baseSavings(get(bases,c.base))):BASE_DISCOUNT+'% off base';
 const discountLabel=c=>'Discount applied · '+discountValue(c);
 const totalSavings=items=>items.reduce((n,c)=>n+baseSavings(get(bases,c.base))*qty(c),0);
-const shortBase=b=>({'95-black':'9:5 Black','95-white':'9:5 White','95-red':'9:5 Red / Black','95-solid-red':'9:5 Red','late-black':'Late Black','late-white':'Late White','late-blue':'Late Blue','dept-black':'Dept. Black','dept-white':'Dept. White'}[b.id]||b.name);
+const shortBase=b=>({'95-black':'9:5 Black','95-white':'9:5 White','95-red':'9:5 Red / Black','95-solid-red':'9:5 Red','late-black':'Late Black','late-white':'Late White','late-blue':'Late Blue','dept-black':'Dept. Black','dept-white':'Dept. White'}[b.id]||(isKorea(b)?'No. '+b.asset:b.name));
 const shortMetal=m=>m==='gold'?'Gold':m==='rose'?'Rose gold':'Silver';
 const metalName=c=>c.bezel==='resin'?'Resin':get(metals,c.metal).name;
 const buildName=c=>get(bases,c.base).name+' / '+metalName(c);
@@ -93,14 +93,17 @@ const bezelApertures={
 'ak-silver':425,'ak-gold':421,'ak-rose':423,
 'heart-silver':425,'heart-gold':416,'heart-rose':417,
 'cross-silver':819,'cross-gold':825,'cross-rose':838};
-const watchURL=b=>'assets/watch-'+b.asset+'.webp';
+const watchURL=b=>b.source==='korea'?'assets/korea/'+b.asset+'.webp':'assets/watch-'+b.asset+'.webp';
+const isKorea=b=>b.source==='korea';
+const atlas=(b,type)=>'background-image:url(assets/korea/'+type+'-'+b.group+'.webp);background-size:400% 400%;background-position:'+(b.cell%4)*100/3+'% '+Math.floor(b.cell/4)*100/3+'%';
+const koreaNotice='Studio previews · confirm exact design, availability and bezel fit with VON.';
 const thumbURL=b=>'assets/thumbs/watch-'+b.asset+'.webp';
 const bezelURL=(z,m)=>'assets/bezel-'+z.asset+'-cz-'+m+'.webp';
 const imageCache=new Map();
 function loadImage(url){
  if(!imageCache.has(url)){
   const promise=new Promise((resolve,reject)=>{const i=new Image();i.decoding='async';i.onload=()=>{if(i.decode)i.decode().catch(()=>{}).then(()=>resolve(i));else resolve(i)};i.onerror=()=>reject(new Error('Missing asset: '+url));i.src=url;});
-  imageCache.set(url,promise);promise.catch(()=>{if(imageCache.get(url)===promise)imageCache.delete(url)});
+  imageCache.set(url,promise);if(imageCache.size>30)imageCache.delete(imageCache.keys().next().value);promise.catch(()=>{if(imageCache.get(url)===promise)imageCache.delete(url)});
  }
  return imageCache.get(url);
 }
@@ -124,7 +127,7 @@ async function drawWatch(canvas,conf,mode='watch'){
  // Scale from case width rather than source canvas size, keeping the model
  // consistent as the customer switches between different source crops.
  const key=z.asset+'-'+metal;
- const ovScale=overlay?Math.min(b.width*1.045/overlay.naturalWidth,b.width*.70/bezelApertures[key]):0;
+ const ovScale=overlay?Math.min(b.width*1.045/overlay.naturalWidth,(b.diameter||b.width*.70)/bezelApertures[key]):0;
  const [hx,hy]=overlay?bezelCenters[z.asset+'-'+metal]:[0,0];
  const ox=b.cx-hx*ovScale,oy=b.cy-hy*ovScale;
  const top=Math.min(b.top,overlay?oy:b.top);
@@ -136,9 +139,9 @@ async function drawWatch(canvas,conf,mode='watch'){
   // Keep the original dial and straps; the replacement bezel covers the
   // original resin case instead of leaving old case corners protruding.
   ctx.save();ctx.beginPath();
-  ctx.arc(b.cx,b.cy,b.width*.371,0,Math.PI*2);
+  ctx.arc(b.cx,b.cy,b.diameter?b.diameter*.53:b.width*.371,0,Math.PI*2);
   ctx.rect(b.cx-b.width*.335,0,b.width*.67,b.cy-b.width*.27);
-  ctx.rect(b.cx-b.width*.335,b.cy+b.width*.27,b.width*.67,1200-(b.cy+b.width*.27));
+  ctx.rect(b.cx-b.width*.335,b.cy+b.width*.27,b.width*.67,base.naturalHeight-(b.cy+b.width*.27));
   ctx.clip();ctx.drawImage(base,0,0);ctx.restore();
   ctx.drawImage(overlay,ox,oy,overlay.naturalWidth*ovScale,overlay.naturalHeight*ovScale);
  }else ctx.drawImage(base,0,0);
@@ -203,11 +206,24 @@ reducedMotion.addEventListener?.('change',()=>{
 document.addEventListener('visibilitychange',()=>document.body.classList.toggle('motion-paused',document.hidden));
 if('IntersectionObserver' in window)new IntersectionObserver(([e])=>e.target.classList.toggle('is-offscreen',!e.isIntersecting),{threshold:0.05}).observe($('.stage'));
 function canvas(id,w=150,h=170){return '<canvas data-preview="'+id+'" width="'+w+'" height="'+h+'" aria-hidden="true"></canvas>'}
-function baseCard(b){return '<button class="option '+(state.base===b.id?'selected':'')+'" data-base="'+b.id+'" aria-label="'+b.name+' · '+money(basePrice(b))+'" aria-pressed="'+(state.base===b.id)+'"><img class="product-photo" src="'+thumbURL(b)+'" alt="" width="252" height="252" loading="lazy" decoding="async"><strong><span class="desktop-label">'+b.name+'</span><span class="mobile-label">'+shortBase(b)+'</span></strong><small>'+money(basePrice(b))+'</small></button>'}
+function baseCard(b){return '<button class="option '+(state.base===b.id?'selected':'')+'" data-base="'+b.id+'" aria-label="'+b.name+' · '+money(basePrice(b))+'" aria-pressed="'+(state.base===b.id)+'">'+(isKorea(b)?'<span class="product-photo korea-thumb" aria-hidden="true" style="'+atlas(b,'thumb')+'"></span>':'<img class="product-photo" src="'+thumbURL(b)+'" alt="" width="252" height="252" loading="lazy" decoding="async">')+'<strong><span class="desktop-label">'+b.name+'</span><span class="mobile-label">'+shortBase(b)+'</span></strong><small>'+money(basePrice(b))+'</small></button>'}
 function sectionTitle(h,p){return '<div class="intro"><h2>'+h+'</h2><p>'+p+'</p></div>'}
 
 
 let lastPanelSignature='',lastPanelStep=-1,lastBezelThumbnailMetal='';
+let koreaLimit=sourceOf(state)==='korea'?Math.max(30,Math.ceil(Number(get(bases,state.base).asset)/30)*30):30,koreaQuery='';
+function applyKoreaFilter(){
+ const panel=$('#panelContent'),cards=[...panel.querySelectorAll('[data-base^="kr-"]')];
+ if(!cards.length)return;
+ const matches=cards.filter(card=>!koreaQuery||card.dataset.base.includes(koreaQuery)||card.getAttribute('aria-label').toLowerCase().includes(koreaQuery));
+ const visible=new Set(matches.slice(0,koreaLimit));
+ cards.forEach(card=>card.hidden=!visible.has(card));
+ const more=panel.querySelector('#koreaMore');
+ if(more){more.hidden=matches.length<=koreaLimit;more.textContent='Show more ('+(matches.length-koreaLimit)+' remaining)'}
+ panel.querySelector('#koreaCount').textContent=Math.min(koreaLimit,matches.length)+' of '+matches.length+' designs';
+ panel.querySelector('#koreaEmpty').hidden=matches.length!==0;
+}
+
 function refreshSelection(panel){
  for(const key of Object.keys(defaults))panel.querySelectorAll('[data-'+key+']').forEach(button=>{
   const selected=button.dataset[key]===state[key];button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));
@@ -233,10 +249,11 @@ function renderPanel(){
   const inventory=sourceInventory(activeSource),minPrice=inventory.length?Math.min(...inventory.map(basePrice)):0;
   const sourceTabs='<div class="source-tabs" role="group" aria-label="Shipping origin">'+sources.map(o=>'<button type="button" data-source="'+o.id+'" aria-pressed="'+(activeSource===o.id)+'"><span class="source-flag" aria-hidden="true">'+(o.id==='usa'?'🇺🇸':'🇰🇷')+'</span><span><b>'+o.name+'</b><small>Free shipping</small></span><i aria-hidden="true"></i></button>').join('')+'</div>';
   const sourceNote='<p class="source-note">'+icon('shipping')+'<span>Ships from '+get(sources,activeSource).name+(activeSource==='korea'?' · longer delivery':'')+'</span></p>';
-  panel.innerHTML=sectionTitle('Choose a dial','')+sourceTabs+sourceNote+(inventory.length?'<div class="base-price-offer"><span class="discount-mark">25% off base</span><span><b>'+cents(basePrice(b))+'</b> <small><s>'+cents(b.price)+'</s></small></span></div><div class="section-label">Custom dials <span>From '+money(minPrice)+'</span></div><div class="options">'+inventory.map(baseCard).join('')+'</div>':'<div class="source-empty"><span class="source-empty-orbit" aria-hidden="true">✦</span><h3>More colorways coming soon</h3><p>Your current USA build is unchanged.</p><button class="secondary" data-info="social">Ask about Korea colorways ↗</button></div>');
+  panel.innerHTML=sectionTitle('Choose a dial','')+sourceTabs+sourceNote+(inventory.length?'<div class="base-price-offer"><span class="discount-mark">25% off base</span><span><b>'+cents(basePrice(b))+'</b> <small><s>'+cents(b.price)+'</s></small></span></div><div class="section-label">'+(activeSource==='korea'?'Korea collection':'Custom dials')+' <span>From '+money(minPrice)+'</span></div>'+(activeSource==='korea'?'<div class="korea-tools"><label class="korea-search"><span aria-hidden="true">⌕</span><input id="koreaSearch" type="search" placeholder="Find by design number" aria-label="Find by design number"></label><small id="koreaCount"></small></div><p class="korea-note">'+koreaNotice+'</p>':'')+'<div class="options">'+inventory.map(baseCard).join('')+'</div>'+(activeSource==='korea'?'<p id="koreaEmpty" class="korea-note" hidden>No matching designs.</p><button type="button" class="secondary korea-more" id="koreaMore">Show more</button>':''):'<div class="source-empty"><span class="source-empty-orbit" aria-hidden="true">✦</span><h3>More colorways coming soon</h3><p>Your current USA build is unchanged.</p><button class="secondary" data-info="social">Ask about Korea colorways ↗</button></div>');
  }
+ if(step===0&&activeSource==='korea'){if(!koreaQuery)koreaLimit=Math.max(koreaLimit,Math.ceil(Number(b.asset)/30)*30);panel.querySelector('#koreaSearch').value=koreaQuery;applyKoreaFilter()}
  if(step===1){
-  panel.innerHTML=sectionTitle('Choose your ice','Pick a bezel and metal finish. Original resin adds $0.')+
+  panel.innerHTML=sectionTitle('Choose your ice','Pick a bezel and metal finish. Original resin adds $0.')+(isKorea(b)?'<p class="korea-note">Bezel fit is approximate; confirm with VON.</p>':'')+
    '<div class="section-label">Bezel style</div><div class="options">'+bezels.map(z=>'<button class="option bezel '+(state.bezel===z.id?'selected':'')+'" data-bezel="'+z.id+'" aria-pressed="'+(state.bezel===z.id)+'">'+canvas('z-'+z.id,180,150)+'<strong>'+z.name+'</strong><small>'+(z.price?'+'+money(z.price):'Included')+'</small></button>').join('')+'</div>'+
    '<div id="metalChoices"><div class="section-label">Metal finish</div><div class="finishes">'+metals.map(m=>'<button class="option finish '+(state.metal===m.id?'selected':'')+'" data-metal="'+m.id+'" aria-pressed="'+(state.metal===m.id)+'"><span class="swatch" style="background:linear-gradient(135deg,'+m.colors.join(',')+')"></span><strong>'+m.name+'</strong></button>').join('')+'</div></div><p id="resinNote" class="disclaimer" hidden>Original resin keeps the original watch case. No metal finish is needed.</p>';
   panel.querySelector('.intro').after(panel.querySelector('#metalChoices'));
@@ -250,7 +267,7 @@ function renderPanel(){
    ['Bezel',z.name,z.price?'+'+money(z.price):'Included',1,z.asset?photo(bezelURL(z,state.metal)):photo(watchURL(b))],
    ['Metal finish',metalName(state),'Included',1,'<span class="review-thumb"><span class="review-swatch" style="background:linear-gradient(135deg,'+((z.id==='resin')?['#d9dad5','#656963'].join(','):metal.colors.join(','))+')"></span></span>']
   ];
-  panel.innerHTML=sectionTitle('Review your build','Check your selections, total and included items.')+
+  panel.innerHTML=sectionTitle('Review your build','Check your selections, total and included items.')+(isKorea(b)?'<p class="korea-note">'+koreaNotice+'</p>':'')+
    '<div class="review-card">'+rows.map(([title,val,price,i,thumb])=>'<div class="review-row">'+thumb+'<div><small>'+title+'</small><b>'+val+'</b></div><span>'+price+'</span><button data-edit="'+i+'">Edit</button></div>').join('')+'<div class="review-discount"><span>Discount applied</span><strong>'+discountValue(state)+'</strong></div><div class="review-total"><span>Watch total</span><span>'+cents(total(state))+'</span></div></div>'+
    '<details class="included-details" open><summary><span>Included with your watch</span><b>6 items · Free</b></summary><div class="package-card"><ul class="package-list">'+includedItems.map(item=>'<li><span class="package-icon">'+icon(item.icon)+'</span><span class="package-name">'+item.name+(item.note?'<small>'+item.note+'</small>':'')+'</span><span class="package-qty">1×</span>'+struckValue(item.value)+'</li>').join('')+'</ul>'+
    '<div class="extras-summary"><span>Estimated value '+struckValue(extrasValue)+'</span><div><b>Your extras total</b><strong>$0.00</strong></div><small>All six are complimentary with your watch.</small></div></div></details>'+
@@ -265,7 +282,7 @@ function updatePreview(){
  transitionPreview(photoMode?{...state,bezel:'resin'}:state);
  $('#buildName').textContent=buildName(state);
  $('#buildDetail').textContent='GA-2100 · '+get(bezels,state.bezel).name+(state.bezel==='resin'?'':' · '+metalName(state))+' · '+originName(state);
- $('#previewMode').textContent=photoMode?'ORIGINAL BASE PHOTO':'CUSTOM PREVIEW';
+ $('#previewMode').textContent=sourceOf(state)==='korea'?'STUDIO PREVIEW':photoMode?'ORIGINAL BASE PHOTO':'CUSTOM PREVIEW';
  const b=get(bases,state.base),z=get(bezels,state.bezel);
  $('#mobileBaseChip').textContent=shortBase(b);
  $('#mobileIceChip').textContent=z.id==='resin'?'Original resin':z.name+' · '+shortMetal(state.metal);
@@ -283,7 +300,7 @@ function updatePreview(){
  const button=$('#photoToggle');button.hidden=state.bezel==='resin';button.textContent=photoMode?'Custom':'Original';button.setAttribute('aria-label',photoMode?'View custom build':'View original watch');
 }
 function render(){document.body.dataset.studioStep=String(step);updatePreview();renderPanel();document.querySelectorAll('[data-step]').forEach(t=>{let n=Number(t.dataset.step);t.classList.toggle('active',n===step);t.classList.toggle('done',n<step);t.setAttribute('aria-current',n===step?'step':'false')});$('#back').hidden=step===0;$('#next').textContent=step===0&&!sourceInventory(activeSource).length?'Browse USA':['Choose ice','Review build',editIndex>=0?'Update bag':'Add to bag'][step];$('#checkoutNow').hidden=step!==2}
-function selectSource(id){if(!sources.some(o=>o.id===id))return;activeSource=id;const items=sourceInventory(id);if(items.length&&sourceOf(state)!==id){state={...state,base:items[0].id};photoMode=false}render();}
+function selectSource(id){koreaLimit=30;koreaQuery='';if(!sources.some(o=>o.id===id))return;activeSource=id;const items=sourceInventory(id);if(items.length&&sourceOf(state)!==id){state={...state,base:items[0].id,bezel:'resin',metal:'silver'};photoMode=false}render();}
 function setStep(n){const prev=step;step=Math.max(0,Math.min(2,n));activeSource=sourceOf(state);render();if(prev!==step){window.scrollTo({top:0,behavior:reducedMotion.matches?'auto':'smooth'});const h=$('#panelContent h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 $('#mobileBaseChip').onclick=()=>setStep(0);
 $('#mobileIceChip').onclick=()=>setStep(1);
@@ -315,7 +332,8 @@ function storeBuild(){
  saveCart();render();showCart();toast('Build saved to your bag');
 }
 function orderText(items){return 'VON Atelier saved builds\n'+items.map(c=>qty(c)+'× '+desc(c)+' each\nIncluded per watch: '+includedItems.map(item=>'1× '+item.name+(item.note?' ('+item.note+')':'')).join(', ')).join('\n\n')+'\nBase price reduction: −'+cents(totalSavings(items))+'\nComplimentary extras: $0.00\nShipping: $0.00\nBag total: '+cents(cartTotal(items))+'\nContact VON to discuss these builds.'}
-$('#panelContent').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.source){selectSource(t.dataset.source);return}for(const key of Object.keys(defaults)){if(t.dataset[key]){if(state[key]===t.dataset[key]&&!photoMode)return;state[key]=t.dataset[key];photoMode=false;render();return}}if(t.dataset.edit!=null)setStep(+t.dataset.edit);if(t.id==='share'){const url=new URL(location.href);url.search=new URLSearchParams(state);copyText(url.href)}});
+$('#panelContent').addEventListener('input',e=>{if(e.target.id==='koreaSearch'){koreaQuery=e.target.value.trim().toLowerCase();koreaLimit=30;applyKoreaFilter()}});
+$('#panelContent').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='koreaMore'){koreaLimit+=30;applyKoreaFilter();return}if(t.dataset.source){selectSource(t.dataset.source);return}for(const key of Object.keys(defaults)){if(t.dataset[key]){if(state[key]===t.dataset[key]&&!photoMode)return;state[key]=t.dataset[key];photoMode=false;render();return}}if(t.dataset.edit!=null)setStep(+t.dataset.edit);if(t.id==='share'){const url=new URL(location.href);url.search=new URLSearchParams(state);copyText(url.href)}});
 $('#tabs').addEventListener('click',e=>{let t=e.target.closest('[data-step]');if(t)setStep(+t.dataset.step)});
 $('#back').onclick=()=>setStep(step-1);
 $('#next').onclick=()=>{if(step===0&&!sourceInventory(activeSource).length){selectSource('usa');return}if(step<2){setStep(step+1);return}storeBuild()};
@@ -366,7 +384,7 @@ $('#themeToggle').onclick=async e=>{
 const legalTerms='<h3>1. Product configuration</h3><p>Choose a base watch and custom bezel and confirm the metal finish. The preview is approximate: color, stone appearance and finish may differ slightly from the supplied photographs.</p><h3>2. Price and accessories</h3><p>Prices in this concept are provisional. The listed box, cardboard cover, bag, card, manual and thank-you card are planned complimentary accessories. The G-SHOCK card does not provide a warranty. Accessory values are estimates, not former selling prices.</p><h3>3. Payment &amp; delivery</h3><p>A real order must have a confirmed configuration, sale price, delivery address and payment through the selected sales platform. Full payment is required before fulfillment. If a buyer sends less than the final order total, the partial payment will be refunded to the original payer and the order will not be fulfilled. Refunds require manual verification through the payment provider. This demo does not accept money, create shipments or collect real customer information.</p><h3>4. Returns and other policies</h3><p>Cancellation, return, refund, delivery, and warranty policies must be confirmed by the seller and the chosen sales platform before a real order is made. Nothing in this sample overrides applicable consumer rights.</p><h3>5. Privacy</h3><p>Build selections and the demo bag are kept on this browser. Do not submit real names, payment details, email addresses or shipping addresses in this prototype.</p>';
 const contractTerms='<h3>Configuration agreement</h3><p>The proposed order must identify the exact base, bezel, metal finish, quantities, accessory contents and final price.</p><h3>Payment and fulfillment</h3><p>For a real order the seller must confirm availability, receive verified payment, associate it with a unique order reference, and ship to the address saved by the authorized sales platform. If less than the full amount is paid, the partial payment will be refunded to the original payer and no watch will be shipped. No actual purchase or contract is created by this demo.</p><h3>Customer acknowledgement</h3><p>The buyer reviews the final build, approximate preview notice, applicable seller policies, and order amount before paying. Final contractual terms require seller approval before launch.</p>';
 const infoPages={
- proof:{title:'Reviews / Proof',body:()=>'<h3>Inspect your selected watch</h3><p>These are the supplied source photographs. The custom preview combines separate photographs; it is not proof of a finished watch.</p><div class="proof-grid selected-proof"><figure><img src="'+watchURL(get(bases,state.base))+'" alt="Selected original watch"><figcaption>Original base photo</figcaption></figure>'+(state.bezel!=='resin'?'<figure><img src="'+bezelURL(get(bezels,state.bezel),state.metal)+'" alt="Selected replacement bezel"><figcaption>Bezel photo</figcaption></figure>':'')+'</div><button class="secondary wide-button" data-view="custom">Inspect full-size photos</button><div class="proof-verified"><h3>Seller &amp; customer proof</h3><p>See the seller’s existing marketplace profile. Finished-watch photos and verified reviews for this builder have not been added yet.</p><a class="profile-link" href="'+sellerProfile+'" target="_blank" rel="noopener noreferrer">Depop · @von_sells_swag</a></div>'},
+ proof:{title:'Reviews / Proof',body:()=>'<h3>Inspect your selected watch</h3><p>Use Inspect to view the source photo. Korea studio previews include AI reconstructions and visually matched references; they are not proof of a finished watch.</p><div class="proof-grid selected-proof"><figure><img src="'+watchURL(get(bases,state.base))+'" alt="Selected watch reference"><figcaption>'+(sourceOf(state)==='korea'?'Studio reference preview':'Original base photo')+'</figcaption></figure>'+(state.bezel!=='resin'?'<figure><img src="'+bezelURL(get(bezels,state.bezel),state.metal)+'" alt="Selected replacement bezel"><figcaption>Bezel photo</figcaption></figure>':'')+'</div><button class="secondary wide-button" data-view="custom">Inspect full-size photos</button><div class="proof-verified"><h3>Seller &amp; customer proof</h3><p>See the seller’s existing marketplace profile. Finished-watch photos and verified reviews for this builder have not been added yet.</p><a class="profile-link" href="'+sellerProfile+'" target="_blank" rel="noopener noreferrer">Depop · @von_sells_swag</a></div>'},
  social:{title:'Seller / Social media',body:()=>'<h3>VON Atelier</h3><p>Independent custom-watch concept. Not affiliated with CASIO.</p><a class="profile-link" href="'+sellerProfile+'" target="_blank" rel="noopener noreferrer">Depop · @von_sells_swag</a><p>Other official social profiles and a business support contact are not configured yet.</p>'},
  delivery:{title:'Shipping & returns',body:()=>'<div class="delivery-info"><h3>Shipping</h3><p>Free shipping is included in the displayed demo total. Delivery regions, dispatch time and carrier must be confirmed before launch.</p><h3>Order updates</h3><p>For a real order, a confirmation email will contain your watch details and amount paid. A tracking code is emailed after dispatch.</p><h3>Returns &amp; warranty</h3><p>The included G-SHOCK card is not a warranty. Return, cancellation and warranty terms for the modified watch are not finalized. Confirm them with the seller before ordering.</p><h3>Payment</h3><p>Pay the verified full amount through an approved merchant checkout. Underpayments will be refunded to the original payer; no watch will ship.</p><button class="secondary wide-button" data-info="terms">Read sample terms</button></div>'},
  track:{title:'Track my package',body:()=>'<p>For real orders, use the tracking number included with the order receipt. No live shipments have been created by this prototype.</p><h3>Find your carrier</h3><div class="carrier-links"><a href="https://tools.usps.com/go/TrackConfirmAction_input" target="_blank" rel="noopener">USPS</a><a href="https://www.ups.com/track" target="_blank" rel="noopener">UPS</a><a href="https://www.fedex.com/en-us/tracking.html" target="_blank" rel="noopener">FedEx</a></div>'},
@@ -408,8 +426,8 @@ function openInspection(mode){
 function renderInspection(){
  const b=get(bases,state.base),z=get(bezels,state.bezel);
  if(inspectionMode==='bezel'&&z.id==='resin')inspectionMode='base';
- const labels={custom:'Custom preview',base:'Original watch',bezel:'Bezel photo'};
- $('#inspectionContent').innerHTML='<div class="inspect-tabs" role="group" aria-label="View photos">'+['custom','base',...(z.id==='resin'?[]:['bezel'])].map(k=>'<button type="button" data-inspect="'+k+'" aria-pressed="'+(k===inspectionMode)+'">'+labels[k]+'</button>').join('')+'</div><div class="inspect-stage">'+(inspectionMode==='custom'?'<canvas id="inspectCanvas" width="760" height="900" role="img" aria-label="Approximate custom watch preview"></canvas>':'<img src="'+(inspectionMode==='base'?watchURL(b):bezelURL(z,state.metal))+'" alt="'+labels[inspectionMode]+'">')+'</div><p class="inspect-caption">'+(inspectionMode==='custom'?'Approximate composite of the selected watch and bezel.':'Supplied reference photograph, not a finished custom order.')+'</p>';
+ const labels={custom:'Custom preview',base:isKorea(b)?'Studio view':'Original watch',source:'Source photo',bezel:'Bezel photo'};
+ $('#inspectionContent').innerHTML='<div class="inspect-tabs" role="group" aria-label="View photos">'+['custom','base',...(isKorea(b)?['source']:[]),...(z.id==='resin'?[]:['bezel'])].map(k=>'<button type="button" data-inspect="'+k+'" aria-pressed="'+(k===inspectionMode)+'">'+labels[k]+'</button>').join('')+'</div><div class="inspect-stage">'+(inspectionMode==='custom'?'<canvas id="inspectCanvas" width="760" height="900" role="img" aria-label="Approximate custom watch preview"></canvas>':inspectionMode==='source'?'<span role="img" aria-label="Supplied original reference photo" class="korea-source-photo" style="'+atlas(b,'source')+'"></span>':'<img src="'+(inspectionMode==='base'?watchURL(b):bezelURL(z,state.metal))+'" alt="'+labels[inspectionMode]+'">')+'</div><p class="inspect-caption">'+(isKorea(b)?(inspectionMode==='source'?'Original supplied reference photo.':inspectionMode==='bezel'?'Supplied bezel photo; fit not verified.':(b.rendered?'AI-reconstructed studio preview. ':'Visually matched reference photo. ')+'Confirm exact markings, design and fit before ordering.'):(inspectionMode==='custom'?'Approximate composite of the selected watch and bezel.':'Supplied reference photograph, not a finished custom order.'))+'</p>';
  if(inspectionMode==='custom')drawWatch($('#inspectCanvas'),state);
  $('#inspectionContent').querySelectorAll('[data-inspect]').forEach(button=>button.onclick=()=>{inspectionMode=button.dataset.inspect;renderInspection();$('#inspectionContent').querySelector('[data-inspect="'+inspectionMode+'"]').focus({preventScroll:true})});
 }
